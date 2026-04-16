@@ -1,0 +1,75 @@
+<!-- src/app/pages/admin/admin-layout.html -->
+<div class="min-h-screen bg-gray-50">
+  <!-- top banner -->
+  <div class="bg-white h-30 p-10 shadow-xs text-gray-700">
+    <div class="container mx-auto px-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-gray-600">English School Admin Panel</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          Manage students, teachers, classes, and attendance for your English language school.
+        </p>
+      </div>
+      <div class="text-right flex items-center gap-4">
+        <div>
+          <p class="text-sm font-medium text-gray-700">Good morning, Admin</p>
+          <p class="text-xs text-gray-500">Academic Year 2025 / 2026</p>
+        </div>
+        <div class="size-12 bg-gray-200 rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- main container -->
+  <div class="container mx-auto px-4">
+    <!-- user banner -->
+    <div class="bg-primary h-50 p-10 rounded-2xl mt-10 text-white">
+      <h1 class="text-4xl font-bold mb-4">English School Manager</h1>
+      <p class="text-lg">
+        Monitor enrolments, track attendance, follow student progress, and coordinate teachers and classes
+        across all English programs.
+      </p>
+    </div>
+
+    <!-- layout: sidebar + content -->
+    <div class="mt-10 flex gap-8">
+      <!-- side navigation -->
+      <aside class="w-80 bg-white rounded-md shadow-sm p-4">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+          Navigation
+        </h2>
+        <nav class="space-y-4 text-md">
+          <a
+            routerLink="dashboard"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            Dashboard Overview
+          </a>
+
+          <a
+            routerLink="users"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            Students &amp; Teachers
+          </a>
+
+
+
+          <a
+            routerLink="settings"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            School Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- content area -->
+      <main class="flex-1">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</div>

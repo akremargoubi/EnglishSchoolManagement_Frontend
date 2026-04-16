@@ -1,0 +1,3396 @@
+ANGULAR SRC CONTEXT EXPORT
+Generated: 2026-03-04T12:23:11.399240 UTC
+Source Root: C:\PIDEV SAE\tests\edutest\src
+====================================================================================================
+
+PROJECT TREE
+====================================================================================================
+src
+├── app
+│   ├── app.config.ts
+│   ├── app.css
+│   ├── app.html
+│   ├── app.routes.ts
+│   ├── app.spec.ts
+│   ├── app.ts
+│   ├── content
+│   │   ├── content.css
+│   │   ├── content.html
+│   │   ├── content.spec.ts
+│   │   └── content.ts
+│   ├── core
+│   │   ├── guards
+│   │   │   ├── auth.guard.ts
+│   │   │   └── role.guard.ts
+│   │   ├── interceptors
+│   │   │   └── auth.interceptor.ts
+│   │   └── services
+│   │       ├── auth.service.ts
+│   │       └── user.service.ts
+│   ├── footer
+│   │   ├── footer.css
+│   │   ├── footer.html
+│   │   ├── footer.spec.ts
+│   │   └── footer.ts
+│   ├── header
+│   │   ├── header.css
+│   │   ├── header.html
+│   │   ├── header.spec.ts
+│   │   └── header.ts
+│   └── pages
+│       ├── admin
+│       │   ├── admin-dashboard.html
+│       │   ├── admin-dashboard.ts
+│       │   ├── admin-layout.html
+│       │   ├── admin-layout.ts
+│       │   ├── admin-settings.html
+│       │   ├── admin-settings.ts
+│       │   ├── admin-users.html
+│       │   ├── admin-users.ts
+│       │   ├── admin.css
+│       │   ├── admin.html
+│       │   └── admin.ts
+│       ├── backoffice
+│       │   ├── backoffice.css
+│       │   ├── backoffice.html
+│       │   ├── backoffice.spec.ts
+│       │   └── backoffice.ts
+│       ├── parent
+│       │   ├── parent.css
+│       │   ├── parent.html
+│       │   └── parent.ts
+│       ├── signin
+│       │   ├── signin.css
+│       │   ├── signin.html
+│       │   ├── signin.spec.ts
+│       │   └── signin.ts
+│       ├── signup
+│       │   ├── signup.css
+│       │   ├── signup.html
+│       │   ├── signup.spec.ts
+│       │   └── signup.ts
+│       └── student
+│           ├── student.css
+│           ├── student.html
+│           └── student.ts
+├── assets
+│   └── images
+├── index.html
+├── main.ts
+└── styles.css
+
+====================================================================================================
+
+
+====================================================================================================
+FILE: app\app.config.ts
+====================================================================================================
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/http';
+import { routes } from './app.routes';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor]))
+  ]
+};
+
+
+
+====================================================================================================
+FILE: app\app.html
+====================================================================================================
+<!-- Header shown on all pages except backoffice -->
+<app-header *ngIf="!isBackoffice"></app-header>
+
+<!-- Main content -->
+<router-outlet></router-outlet>
+
+<!-- Footer shown on all pages except backoffice -->
+<app-footer *ngIf="!isBackoffice"></app-footer>
+
+
+
+====================================================================================================
+FILE: app\app.routes.ts
+====================================================================================================
+// src/app/app.routes.ts
+import { Routes } from '@angular/router';
+
+import { Content } from './content/content';
+import { Signin } from './pages/signin/signin';
+import { Signup } from './pages/signup/signup';
+
+import { Backoffice } from './pages/backoffice/backoffice';
+import { AdminLayout } from './pages/admin/admin-layout';
+import { AdminDashboard } from './pages/admin/admin-dashboard';
+import { AdminUsers } from './pages/admin/admin-users';
+import { AdminSettings } from './pages/admin/admin-settings';
+
+import { Student } from './pages/student/student';
+import { Parent } from './pages/parent/parent';
+
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
+
+export const routes: Routes = [
+  { path: '', component: Content },
+  { path: 'signin', component: Signin },
+  { path: 'signup', component: Signup },
+
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [authGuard, roleGuard],
+    data: { allowedRoles: ['ADMIN'] },
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: AdminDashboard },
+      { path: 'users', component: AdminUsers },
+      { path: 'settings', component: AdminSettings }
+    ]
+  },
+
+  {
+    path: 'backoffice',
+    component: Backoffice,
+    canActivate: [authGuard, roleGuard],
+    data: { allowedRoles: ['TUTOR'] }
+  },
+
+  {
+    path: 'student',
+    component: Student,
+    canActivate: [authGuard, roleGuard],
+    data: { allowedRoles: ['STUDENT'] }
+  },
+
+  {
+    path: 'parent',
+    component: Parent,
+    canActivate: [authGuard, roleGuard],
+    data: { allowedRoles: ['PARENT'] }
+  },
+
+  { path: '**', redirectTo: '' }
+];
+
+
+
+====================================================================================================
+FILE: app\app.spec.ts
+====================================================================================================
+import { TestBed } from '@angular/core/testing';
+import { App } from './app';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+    }).compileComponents();
+  });
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
+  });
+
+  it('should render title', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, edutest');
+  });
+});
+
+
+
+====================================================================================================
+FILE: app\app.ts
+====================================================================================================
+// src/app/app.ts
+import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { filter } from 'rxjs';
+import { Header } from './header/header';
+import { Footer } from './footer/footer';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [RouterOutlet, Header, Footer],
+  template: `
+    @if (!isBackoffice) {
+      <app-header />
+    }
+    <router-outlet />
+    @if (!isBackoffice) {
+      <app-footer />
+    }
+  `,
+  styleUrl: './app.css'
+})
+export class App implements OnInit {
+  isBackoffice = false;
+
+  private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
+
+  ngOnInit(): void {
+    // Set initial state based on current URL
+    if (isPlatformBrowser(this.platformId)) {
+      this.isBackoffice = window.location.pathname.startsWith('/backoffice');
+    }
+
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        this.isBackoffice = event.urlAfterRedirects.startsWith('/backoffice');
+      });
+  }
+}
+
+
+====================================================================================================
+FILE: app\content\content.html
+====================================================================================================
+<main class="min-h-screen bg-body-bg px-4 py-10 space-y-12">
+  <!-- HERO -->
+  <section
+    class="mx-0 lg:mx-12 rounded-2xl bg-darkindigo text-white px-6 py-10 sm:px-10 md:py-14"
+  >
+    <div
+      class="flex  container mx-auto flex-col items-center gap-10 md:flex-row md:items-center"
+    >
+      <!-- Left column: text -->
+      <div class="w-full md:w-1/2 space-y-8">
+        <p class="text-sm md:text-lg font-semibold tracking-wide text-indigo uppercase">
+          Education Solution
+        </p>
+        <h1 class="text-3xl sm:text-4xl md:text-7xl font-bold leading-tight">
+          Cloud-based LMS Trusted by 1000+
+        </h1>
+        <p class="text-base sm:text-lg text-body-bg-1/90">
+          Lorem Ipsum is simply dummy text of the printing and typesetting
+          industry. Lorem Ipsum has been the industry's standard dummy text ever
+          since.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <button
+            class="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-sm sm:text-base font-semibold text-white hover:bg-secondary transition-colors"
+          >
+            View Courses
+          </button>
+          <button
+            class="inline-flex items-center justify-center rounded-md border border-border bg-white/10 px-6 py-3 text-sm sm:text-base font-semibold text-white hover:bg-white/20 transition-colors"
+          >
+            Find out more
+          </button>
+        </div>
+      </div>
+
+      <!-- Right column: image -->
+      <div class="w-full md:w-1/2 flex justify-center">
+        <img
+          src="assets/images/heroimg.png"
+          alt="Learning management system hero illustration"
+          class="w-full max-w-2xl object-contain"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="mx-0 lg:mx-12 rounded-2xl  text-gray-800 px-6 py-10 sm:px-10 md:py-14">
+    <div
+      class="flex container mx-auto flex-col items-center gap-10 md:flex-row-reverse md:items-center"
+    >
+      <!-- Left column: text -->
+      <div class="w-full md:w-1/2 space-y-8">
+        <p class="text-sm md:text-lg font-semibold tracking-wide text-primary bg-primary/25 w-fit py-1 px-4 rounded-full uppercase">
+          About Us
+        </p>
+        <h1 class="text-3xl sm:text-4xl md:text-7xl font-bold leading-tight">
+          Welcome to the Online Learning Center
+        </h1>
+        <p class="text-base sm:text-lg text-body border-s-2 ps-2 border-pink-500">
+          25+Contrary to popular belief, Lorem Ipsum is not simply random text roots in a piece of classical Latin literature from 45 BC
+        </p>
+
+        <div class="flex items-center gap-2">
+          <ng-icon name="bootstrapCheck"></ng-icon>
+          <span>Lorem Ipsum is simply dummy</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <ng-icon name="bootstrapCheck"></ng-icon>
+          <span>Explore a variety of fresh educational teach</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <ng-icon name="bootstrapCheck"></ng-icon>
+          <span>Lorem Ipsum is simply dummy text of</span>
+        </div>
+      </div>
+
+      <!-- Right column: image -->
+      <div class="w-full md:w-1/2 flex justify-center relative">
+        <img
+          src="assets/images/creative-business-team.png"
+          alt="Learning management system hero illustration"
+          class="w-full max-w-xl object-contain"
+        />
+        <img
+          src="assets/images/pattern.png"
+          alt="Learning management system pattern"
+          class="w-full max-w-30 object-contain absolute top-0 left-0"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- COUNTERS -->
+  <section class="mx-0 lg:mx-12 rounded-2xl bg-white px-6 py-12 sm:px-10 flex items-center justify-center">
+    <div class="ps-0">
+      <div class="container mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-20">
+        <!-- Item 1 -->
+        <div class="flex items-center gap-4">
+          <img src="assets/images/counter__1.png" alt="achievement" class="w-12 h-12 object-contain">
+          <div class="text-left">
+            <h2 class="text-4xl md:text-5xl font-bold text-darkindigo">0+</h2>
+            <p class="text-gray-500 text-sm lg:text-lg uppercase tracking-wide">Total Achievement</p>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="flex items-center gap-4">
+          <img src="assets/images/counter__2.png" alt="students" class="w-12 h-12 object-contain">
+          <div class="text-left">
+            <h2 class="text-4xl md:text-5xl font-bold text-darkindigo">0+</h2>
+            <p class="text-gray-500 text-sm lg:text-lg uppercase tracking-wide">Total Students</p>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="flex items-center gap-4">
+          <img src="assets/images/counter__3.png" alt="instructor" class="w-12 h-12 object-contain">
+          <div class="text-left">
+            <h2 class="text-4xl md:text-5xl font-bold text-darkindigo">0k</h2>
+            <p class="text-gray-500 text-sm lg:text-lg uppercase tracking-wide">Total Instructor</p>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="flex items-center gap-4">
+          <img src="assets/images/counter__4.png" alt="world" class="w-12 h-12 object-contain">
+          <div class="text-left">
+            <h2 class="text-4xl md:text-5xl font-bold text-darkindigo">0+</h2>
+            <p class="text-gray-500 text-sm lg:text-lg uppercase tracking-wide">Over the World</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPULAR SUBJECT (kept) -->
+  <section class="mx-0 lg:mx-12 rounded-2xl  text-gray-800 px-6 py-10 sm:px-10 md:py-14">
+    <div
+      class="flex container mx-auto flex-col items-center gap-10 md:flex-row md:items-center"
+    >
+      <!-- Left column: text -->
+      <div class="w-full md:w-1/2 space-y-8">
+        <p class="text-sm md:text-lg font-semibold tracking-wide text-primary bg-primary/25 w-fit py-1 px-4 rounded-full uppercase">
+          Populer Subject
+        </p>
+        <h1 class="text-3xl sm:text-4xl md:text-7xl font-bold leading-tight">
+          Welcome to the Online Learning Center
+        </h1>
+        <p class="text-base sm:text-lg text-body border-s-2 ps-2 border-pink-500">
+          25+Contrary to popular belief, Lorem Ipsum is not simply random text roots in a piece of classical Latin literature from 45 BC
+        </p>
+
+        <div class="flex items-center gap-2">
+          <ng-icon name="bootstrapCheck"></ng-icon>
+          <span>Lorem Ipsum is simply dummy</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <ng-icon name="bootstrapCheck"></ng-icon>
+          <span>Explore a variety of fresh educational teach</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <ng-icon name="bootstrapCheck"></ng-icon>
+          <span>Lorem Ipsum is simply dummy text of</span>
+        </div>
+      </div>
+
+      <!-- Right column: image -->
+      <div class="w-full md:w-1/2 flex justify-center relative">
+        <img
+          src="assets/images/education__1.png"
+          alt="Learning management system hero illustration"
+          class="w-full max-w-xl object-contain"
+        />
+        <img
+          src="assets/images/pattern.png"
+          alt="Learning management system hero illustration"
+          class="w-full max-w-30 object-contain absolute top-0 left-0"
+        />
+      </div>
+    </div>
+  </section>
+
+
+
+
+  <!-- POPULAR SUBJECT (2) -->
+<section class="mx-0 lg:mx-12 rounded-2xl  text-gray-500 px-6 py-10 sm:px-10 md:py-14">
+  <div class="flex container mx-auto flex-col items-center gap-10 md:flex-row md:items-center bg-violet-100 p-10 rounded-2xl">
+    <div class="w-full md:w-1/2 space-y-8">
+      <p class="text-sm md:text-lg font-semibold tracking-wide text-primary bg-primary/25 w-fit py-1 px-4 rounded-full uppercase">
+        Why Choose Us
+      </p>
+      <h1 class="text-3xl sm:text-4xl md:text-6xl font-bold leading-tight text-darkindigo">
+        Unlock Your English Potential
+      </h1>
+      <p class="text-base sm:text-lg text-body border-s-2 ps-2 border-primary">
+        Our expert instructors provide a personalized learning experience designed to help you communicate confidently in any environment.
+      </p>
+
+      <button class="inline-flex items-center justify-center rounded-md bg-secondary px-6 py-3 text-sm sm:text-base font-semibold text-white hover:bg-primary transition-colors">
+        Start Learning Now
+      </button>
+    </div>
+
+    <div class="w-full md:w-1/2 grid grid-cols-1 sm:grid-cols-2 gap-6">
+      
+      <div class="bg-white rounded-md p-6 py-10 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
+        <img src="assets/images/hat.png" alt="Expert Instructors" class="max-w-20">
+        <h3 class="text-xl font-semibold text-darkindigo">Expert Instructors</h3>
+        <p class="text-sm text-gray-600">Learn from certified native and bilingual experts.</p>
+      </div>
+
+      <div class="bg-white rounded-md p-6 py-10 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
+        <img src="assets/images/schedule.png" alt="Expert Instructors" class="max-w-20">
+        <h3 class="text-xl font-semibold text-darkindigo">Flexible Scheduling</h3>
+        <p class="text-sm text-gray-600">Classes fit your busy life, anytime, anywhere.</p>
+      </div>
+
+      <div class="bg-white rounded-md p-6 py-10 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
+        <img src="assets/images/conversation.png" alt="Conversational Focus" class="max-w-20">
+        <h3 class="text-xl font-semibold text-darkindigo">Conversational Focus</h3>
+        <p class="text-sm text-gray-600">Real-world practice to make you speak naturally.</p>
+      </div>
+
+      <div class="bg-white rounded-md p-6 py-10 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
+        <img src="assets/images/certif.png" alt="Verified Certification" class="max-w-20">
+        <h3 class="text-xl font-semibold text-darkindigo">Verified Certification</h3>
+        <p class="text-sm text-gray-600">Get certified upon completing your course level.</p>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+
+
+  <!-- 2. COURSE CATEGORIES WITH ICONS -->
+  <section class="mx-0 lg:mx-12 rounded-2xl bg-white px-6 py-10 sm:px-10 md:py-14">
+    <div class="container mx-auto space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Categories icon"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <p class="text-sm font-semibold tracking-wide text-primary uppercase">
+              Course Categories
+            </p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-darkindigo">
+              Featured English Learning Paths
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Business English"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <p class="text-sm font-semibold text-primary mb-1">Featured</p>
+            <h3 class="text-lg font-semibold text-darkindigo">Business English</h3>
+            <p class="text-sm text-content mt-1">(03 Courses)</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Conversational English"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-darkindigo">Conversational English</h3>
+            <p class="text-sm text-content mt-1">(04 Courses)</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Academic English"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-darkindigo">
+              English for Academic Purposes (IELTS/TOEFL)
+            </h3>
+            <p class="text-sm text-content mt-1">(04 Courses)</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Grammar and Writing"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-darkindigo">Grammar &amp; Writing Skills</h3>
+            <p class="text-sm text-content mt-1">(05 Courses)</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Pronunciation"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-darkindigo">Pronunciation &amp; Accent Training</h3>
+            <p class="text-sm text-content mt-1">(01 Course)</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="English for Tourism"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-darkindigo">English for Tourism</h3>
+            <p class="text-sm text-content mt-1">(03 Courses)</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Children’s English"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-darkindigo">Children’s English</h3>
+            <p class="text-sm text-content mt-1">(03 Courses)</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-border bg-body-bg p-5 flex gap-4">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Exam Preparation"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-darkindigo">
+              Exam Preparation (Cambridge)
+            </h3>
+            <p class="text-sm text-content mt-1">(02 Courses)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURED COURSES WITH THUMBNAILS -->
+  <section class="mx-0 lg:mx-12 rounded-2xl bg-body-bg px-6 py-10 sm:px-10 md:py-14">
+    <div class="container mx-auto space-y-8">
+      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img
+            src="assets/images/placeholder.png"
+            alt="Courses icon"
+            class="w-10 h-10 object-contain"
+          />
+          <div>
+            <p class="text-sm font-semibold tracking-wide text-primary uppercase">
+              Featured Courses
+            </p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-darkindigo">
+              Perfect Online Course For Your English Journey
+            </h2>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-8">
+          <button class="px-4 py-2 rounded-full bg-primary text-white text-sm font-semibold">
+            All
+          </button>
+          <button class="px-4 py-2 rounded-full border border-border text-sm font-semibold text-content hover:text-primary">
+            Beginner
+          </button>
+          <button class="px-4 py-2 rounded-full border border-border text-sm font-semibold text-content hover:text-primary">
+            Intermediate
+          </button>
+          <button class="px-4 py-2 rounded-full border border-border text-sm font-semibold text-content hover:text-primary">
+            Advanced
+          </button>
+          <button class="px-4 py-2 rounded-full border border-border text-sm font-semibold text-content hover:text-primary">
+            Business
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <!-- Course 1 -->
+        <article class="rounded-2xl bg-white border border-border overflow-hidden flex flex-col">
+          <img
+            src="https://media.licdn.com/dms/image/v2/D4D12AQHO3pe-LmA37g/article-cover_image-shrink_720_1280/article-cover_image-shrink_720_1280/0/1672309075415?e=2147483647&v=beta&t=kRqNRKduBcQ624caAIhliGoF869Dy5Ka9cStwz5AjnU"
+            alt="Business English course"
+            class="h-60 w-full object-cover"
+          />
+          <div class="p-6 flex flex-col justify-between flex-1">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-primary uppercase">
+                Business English
+              </p>
+              <h3 class="text-lg font-semibold text-darkindigo">
+                Professional Email Writing &amp; Negotiation Skills
+              </h3>
+              <p class="text-xs text-content">
+                🕒 4 Lessons | 5 hours 35 minutes
+              </p>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-primary">Free</span>
+              <span class="text-content">Instructor: Jane Doe</span>
+              <span class="text-yellow-500">⭐ 5.0 <span class="text-content">(1)</span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Course 2 -->
+        <article class="rounded-2xl bg-white border border-border overflow-hidden flex flex-col">
+          <img
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7vk-1bc9m14JeWEBJUCNw_zi2xIqnVAH2_A&s"
+            alt="IELTS course"
+            class="h-60 w-full object-cover"
+          />
+          <div class="p-6 flex flex-col justify-between flex-1">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-primary uppercase">
+                IELTS Preparation
+              </p>
+              <h3 class="text-lg font-semibold text-darkindigo">
+                IELTS Academic Intensive: Band 7+ Guide
+              </h3>
+              <p class="text-xs text-content">
+                🕒 2 Lessons | 4 hours 00 minutes
+              </p>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-sm">
+              <span>
+                <span class="line-through text-content/70 mr-1">$100.00</span>
+                <span class="font-semibold text-primary">$70.00</span>
+              </span>
+              <span class="text-content">Instructor: Jane Doe</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Course 3 -->
+        <article class="rounded-2xl bg-white border border-border overflow-hidden flex flex-col">
+          <img
+            src="https://i.ytimg.com/vi/1n83x5g8pQk/maxresdefault.jpg"
+            alt="Conversational English course"
+            class="h-60 w-full object-cover"
+          />
+          <div class="p-6 flex flex-col justify-between flex-1">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-primary uppercase">
+                Conversational English
+              </p>
+              <h3 class="text-lg font-semibold text-darkindigo">
+                Fluent Conversations: Speak English with Confidence
+              </h3>
+              <p class="text-xs text-content">
+                🕒 2 Lessons | 5 hours 35 minutes
+              </p>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-primary">$55.00</span>
+              <span class="text-content">Instructor: Jane Doe</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Course 4 -->
+        <article class="rounded-2xl bg-white border border-border overflow-hidden flex flex-col">
+          <img
+            src="https://m.universalclass.com/i/course/eslgrammarwriting/teacheslgrammarwriting43303.jpg"
+            alt="Writing course"
+            class="h-60 w-full object-cover"
+          />
+          <div class="p-6 flex flex-col justify-between flex-1">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-primary uppercase">
+                Writing
+              </p>
+              <h3 class="text-lg font-semibold text-darkindigo">
+                Mastering English Grammar and Essay Writing
+              </h3>
+              <p class="text-xs text-content">
+                🕒 3 Lessons | 2 hours 40 minutes
+              </p>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-primary">$60.00</span>
+              <span class="text-content">Instructor: Jane Doe</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Course 5 -->
+        <article class="rounded-2xl bg-white border border-border overflow-hidden flex flex-col">
+          <img
+            src="https://live-production.wcms.abc-cdn.net.au/414d0c628cd1c7142fa6dd39487cb688?impolicy=wcms_crop_resize&cropH=713&cropW=1268&xPos=3&yPos=0&width=862&height=485"
+            alt="Meetings and presentations course"
+            class="h-60 w-full object-cover"
+          />
+          <div class="p-6 flex flex-col justify-between flex-1">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-primary uppercase">
+                Business English
+              </p>
+              <h3 class="text-lg font-semibold text-darkindigo">
+                English for Meetings and Presentations
+              </h3>
+              <p class="text-xs text-content">
+                🕒 5 Lessons | 5 hours 35 minutes
+              </p>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-primary">$40.00</span>
+              <span class="text-content">Instructor: Jane Doe</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Course 6 -->
+        <article class="rounded-2xl bg-white border border-border overflow-hidden flex flex-col">
+          <img
+            src="https://avatars.preply.com/i/video_thumbnails/bf006528-d971-443d-99a5-d02af050acc0.png"
+            alt="Pronunciation course"
+            class="h-60 w-full object-cover"
+          />
+          <div class="p-6 flex flex-col justify-between flex-1">
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-primary uppercase">
+                Pronunciation
+              </p>
+              <h3 class="text-lg font-semibold text-darkindigo">
+                Clear English: American Accent Training
+              </h3>
+              <p class="text-xs text-content">
+                🕒 6 Lessons | 3 hours 35 minutes
+              </p>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-sm">
+              <span class="font-semibold text-primary">$66.00</span>
+              <span class="text-content">Instructor: Jane Doe</span>
+              <span class="text-yellow-500">⭐ 4.0 <span class="text-content">(2)</span></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. REGISTRATION CTA -->
+  <section class="container mx-auto rounded-2xl bg-darkindigo text-white px-6 py-12 sm:px-10 md:py-28">
+    <div class="mx-auto flex flex-col lg:flex-row items-center gap-8">
+      <div class="w-full lg:w-2/3 space-y-4">
+        <p class="text-sm font-semibold tracking-wide text-indigo-200 uppercase">
+          Registration
+        </p>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold">
+          Register Your Account &amp; Get Free Access to Essential English Resources
+        </h2>
+        <p class="text-base sm:text-lg text-body-bg-1/90">
+          Learn a new language and open doors to new career opportunities anywhere in the world.
+        </p>
+      </div>
+      <div class="w-full lg:w-1/3 flex flex-wrap gap-4 justify-start lg:justify-end">
+        <button
+          class="inline-flex items-center justify-center rounded-md bg-white text-primary px-6 py-3 text-sm sm:text-base font-semibold hover:bg-body-bg transition-colors"
+        >
+          Fill Your Registration
+        </button>
+        <button
+          class="inline-flex items-center justify-center rounded-md border border-white px-6 py-3 text-sm sm:text-base font-semibold hover:bg-white/10 transition-colors"
+        >
+          Sign Up Now
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. UPCOMING EVENTS / LIVE WORKSHOPS -->
+  <section class="mx-0 lg:mx-12 rounded-2xl bg-white px-6 py-10 sm:px-10 md:py-14">
+    <div class="container mx-auto space-y-8">
+      <div class="space-y-2">
+        <p class="text-sm font-semibold tracking-wide text-primary uppercase">
+          Upcoming Events
+        </p>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-darkindigo">
+          We Arrange Interactive Learning Events for Students
+        </h2>
+        <p class="text-base text-content">
+          Join our live sessions to practice real-time conversation and improve your skills.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Event 1 -->
+        <article class="rounded-2xl border border-border bg-body-bg p-6 flex flex-col justify-between">
+          <div class="space-y-2">
+            <p class="text-sm font-semibold text-primary uppercase">Friday</p>
+            <p class="text-xs text-content">🕒 10:45 AM - 01:30 PM</p>
+            <p class="text-xs text-content"> Teacher: Sarah Williams</p>
+            <h3 class="text-lg font-semibold text-darkindigo">
+              Mastering Job Interviews in English
+            </h3>
+          </div>
+          <button class="mt-4 text-sm font-semibold text-primary hover:underline self-start">
+            Read More
+          </button>
+        </article>
+
+        <!-- Event 2 -->
+        <article class="rounded-2xl border border-border bg-body-bg p-6 flex flex-col justify-between">
+          <div class="space-y-2">
+            <p class="text-sm font-semibold text-primary uppercase">Monday</p>
+            <p class="text-xs text-content">🕒 10:45 AM - 01:30 PM</p>
+            <p class="text-xs text-content"> Teacher: Sarah Williams</p>
+            <h3 class="text-lg font-semibold text-darkindigo">
+              Idioms and Phrasal Verbs in Daily Life
+            </h3>
+          </div>
+          <button class="mt-4 text-sm font-semibold text-primary hover:underline self-start">
+            Read More
+          </button>
+        </article>
+
+        <!-- Event 3 -->
+        <article class="rounded-2xl border border-border bg-body-bg p-6 flex flex-col justify-between">
+          <div class="space-y-2">
+            <p class="text-sm font-semibold text-primary uppercase">Thursday</p>
+            <p class="text-xs text-content">🕒 10:45 AM - 01:30 PM</p>
+            <p class="text-xs text-content"> Teacher: Sarah Williams</p>
+            <h3 class="text-lg font-semibold text-darkindigo">
+              Debate Club: Discussing Current Global Affairs
+            </h3>
+          </div>
+          <button class="mt-4 text-sm font-semibold text-primary hover:underline self-start">
+            Read More
+          </button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+ 
+  <!-- OUR INSTRUCTORS -->
+  <section class="mx-0 lg:mx-12 rounded-2xl bg-white px-6 py-10 sm:px-10 md:py-14">
+    <div class="container mx-auto space-y-8">
+      <div class="space-y-2 text-center">
+        <p class="text-sm font-semibold tracking-wide text-primary uppercase">
+          Our Instructors
+        </p>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-darkindigo">
+          Meet Our Expert English Teachers
+        </h2>
+        <p class="text-base text-content max-w-2xl mx-auto">
+          Highly qualified instructors with real-world experience in business, academic, and conversational English.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Instructor 1 -->
+        <article class="rounded-2xl border border-border bg-body-bg p-6 text-center flex flex-col items-center gap-3">
+          <div class="w-20 h-20 rounded-full overflow-hidden bg-body-bg-1">
+            <img
+              src="assets/images/teacher__1.png"
+              alt="Instructor"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <h3 class="text-lg font-semibold text-darkindigo">Jane Doe</h3>
+          <p class="text-sm text-content">Business English Specialist</p>
+          <p class="text-xs text-content">
+            8+ years helping professionals communicate confidently in international companies.
+          </p>
+        </article>
+
+        <!-- Instructor 2 -->
+        <article class="rounded-2xl border border-border bg-body-bg p-6 text-center flex flex-col items-center gap-3">
+          <div class="w-20 h-20 rounded-full overflow-hidden bg-body-bg-1">
+            <img
+              src="assets/images/teacher__2.png"
+              alt="Instructor"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <h3 class="text-lg font-semibold text-darkindigo">Michael Lee</h3>
+          <p class="text-sm text-content">IELTS &amp; TOEFL Coach</p>
+          <p class="text-xs text-content">
+            Specialized in helping students achieve band 7+ and higher in academic exams.
+          </p>
+        </article>
+
+        <!-- Instructor 3 -->
+        <article class="rounded-2xl border border-border bg-body-bg p-6 text-center flex flex-col items-center gap-3">
+          <div class="w-20 h-20 rounded-full overflow-hidden bg-body-bg-1">
+            <img
+              src="assets/images/teacher__3.png"
+              alt="Instructor"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <h3 class="text-lg font-semibold text-darkindigo">Sarah Williams</h3>
+          <p class="text-sm text-content">Conversation &amp; Fluency Coach</p>
+          <p class="text-xs text-content">
+            Designs interactive sessions for real-life conversations and confidence building.
+          </p>
+        </article>
+
+        <!-- Instructor 4 -->
+        <article class="rounded-2xl border border-border bg-body-bg p-6 text-center flex flex-col items-center gap-3">
+          <div class="w-20 h-20 rounded-full overflow-hidden bg-body-bg-1">
+            <img
+              src="assets/images/teacher__4.png"
+              alt="Instructor"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <h3 class="text-lg font-semibold text-darkindigo">Emily Clark</h3>
+          <p class="text-sm text-content">Writing &amp; Grammar Expert</p>
+          <p class="text-xs text-content">
+            Helps learners master clear, professional writing for academic and business contexts.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TESTIMONIALS WITH AVATARS -->
+  <section class="mx-0 lg:mx-12 rounded-2xl  px-6 py-10 sm:px-10 md:py-14">
+    <div class="container mx-auto space-y-8">
+      <div class="space-y-2 text-center">
+        <p class="text-sm font-semibold tracking-wide text-primary uppercase">
+          Testimonials
+        </p>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-darkindigo">
+          Client Testimonials
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Testimonial 1 -->
+        <article class="rounded-2xl bg-white border border-border p-6 flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full overflow-hidden bg-body-bg-1">
+              <img
+                src="assets/images/teacher__5.png"
+                alt="Client avatar"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-darkindigo">Mehedii Hassan</h3>
+              <p class="text-sm text-content">Marketing Manager</p>
+            </div>
+          </div>
+          <p class="text-sm text-content">
+            ⭐ 4.0 rating based on 1,234 ratings
+          </p>
+          <p class="text-sm text-content">
+            "The courses helped me overcome my fear of speaking in meetings. Now I lead presentations confidently in English. Highly recommended!"
+          </p>
+        </article>
+
+        <!-- Testimonial 2 -->
+        <article class="rounded-2xl bg-white border border-border p-6 flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full overflow-hidden bg-body-bg-1">
+              <img
+                src="assets/images/teacher__5.png"
+                alt="Client avatar"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-darkindigo">Jhon Berry</h3>
+              <p class="text-sm text-content">Software Developer</p>
+            </div>
+          </div>
+          <p class="text-sm text-content">
+            ⭐ 4.0 rating based on 1,234 ratings
+          </p>
+          <p class="text-sm text-content">
+            "I needed English for technical documentation. The business English modules were practical and directly applicable to my job."
+          </p>
+        </article>
+
+        <!-- Testimonial 3 -->
+        <article class="rounded-2xl bg-white border border-border p-6 flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full overflow-hidden bg-body-bg-1">
+              <img
+                src="assets/images/teacher__5.png"
+                alt="Client avatar"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-darkindigo">Sarah Connor</h3>
+              <p class="text-sm text-content">Graphic Designer</p>
+            </div>
+          </div>
+          <p class="text-sm text-content">
+            ⭐ 4.0 rating based on 1,234 ratings
+          </p>
+          <p class="text-sm text-content">
+            "Excellent teachers and flexible scheduling. I improved my writing skills significantly in just two months."
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+
+
+====================================================================================================
+FILE: app\content\content.spec.ts
+====================================================================================================
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Content } from './content';
+
+describe('Content', () => {
+  let component: Content;
+  let fixture: ComponentFixture<Content>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Content]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Content);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+
+
+====================================================================================================
+FILE: app\content\content.ts
+====================================================================================================
+import { Component } from '@angular/core';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
+import { bootstrapCheck } from '@ng-icons/bootstrap-icons';
+
+@Component({
+  selector: 'app-content',
+  standalone: true,
+  imports: [NgIconComponent],
+  providers: [provideIcons({ bootstrapCheck })],
+  templateUrl: './content.html',
+  styleUrl: './content.css'
+})
+export class Content {}
+
+
+
+====================================================================================================
+FILE: app\core\guards\auth.guard.ts
+====================================================================================================
+// src/app/core/guards/auth.guard.ts
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
+
+interface JwtPayload {
+  sub: string;
+  role: string;
+  iat: number;
+  exp: number;
+}
+
+export const authGuard: CanActivateFn = (
+  route: ActivatedRouteSnapshot,
+  state: RouterStateSnapshot
+) => {
+  const router = inject(Router);
+
+  const token = localStorage.getItem('access_token');
+
+  if (!token) {
+    router.navigate(['/signin']);
+    return false;
+  }
+
+  try {
+    const decoded = jwtDecode<JwtPayload>(token);
+    if (decoded.exp * 1000 < Date.now()) {
+      localStorage.removeItem('access_token');
+      router.navigate(['/signin']);
+      return false;
+    }
+    return true;
+  } catch {
+    localStorage.removeItem('access_token');
+    router.navigate(['/signin']);
+    return false;
+  }
+};
+
+
+
+====================================================================================================
+FILE: app\core\guards\role.guard.ts
+====================================================================================================
+// src/app/core/guards/role.guard.ts - REBUILT (simple functional guard)
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, ActivatedRouteSnapshot } from '@angular/router';
+import { PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { jwtDecode } from 'jwt-decode';
+
+interface JwtPayload {
+  sub: string;
+  role: string;
+  iat: number;
+  exp: number;
+}
+
+export const roleGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
+  const router = inject(Router);
+  const platformId = inject(PLATFORM_ID);
+  
+  if (!isPlatformBrowser(platformId)) {
+    return true; // Allow SSR
+  }
+
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    return router.createUrlTree(['/signin']);
+  }
+
+  try {
+    const decoded: JwtPayload = jwtDecode(token);
+    const allowedRoles = route.data['allowedRoles'] as string[];
+    
+    if (!allowedRoles.includes(decoded.role)) {
+      // Redirect to user's dashboard based on their role
+      const roleRoutes: Record<string, string> = {
+        'ADMIN': '/admin',
+        'TUTOR': '/backoffice',
+        'STUDENT': '/student',
+        'PARENT': '/parent'
+      };
+      const userDashboard = roleRoutes[decoded.role] || '/';
+      return router.createUrlTree([userDashboard]);
+    }
+    
+    return true;
+  } catch {
+    localStorage.removeItem('access_token');
+    return router.createUrlTree(['/signin']);
+  }
+};
+
+
+
+====================================================================================================
+FILE: app\core\interceptors\auth.interceptor.ts
+====================================================================================================
+// src/app/core/interceptors/auth.interceptor.ts - FIXED (SSR-safe)
+import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { AuthService } from '../services/auth.service';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const platformId = inject(PLATFORM_ID);
+  const auth = inject(AuthService);
+  
+  if (isPlatformBrowser(platformId)) {
+    const token = auth.getToken();
+    if (token) {
+      req = req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+    }
+  }
+
+  return next(req);
+};
+
+
+
+====================================================================================================
+FILE: app\core\services\auth.service.ts
+====================================================================================================
+// src/app/core/services/auth.service.ts - ADD hasRole method
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import { jwtDecode } from 'jwt-decode';
+
+interface JwtPayload {
+  sub: string;
+  role: string;
+  iat: number;
+  exp: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly API = 'http://localhost:1999/api/auth';
+  private readonly TOKEN_KEY = 'access_token';
+
+  private http = inject(HttpClient);
+  private platformId = inject(PLATFORM_ID);
+
+  private isBrowser(): boolean {
+    return isPlatformBrowser(this.platformId);
+  }
+
+  login(email: string, password: string): Observable<any> {
+    return this.http.post<any>(`${this.API}/login`, { email, password }).pipe(
+      tap(response => {
+        if (this.isBrowser() && response?.accessToken) {
+          localStorage.setItem(this.TOKEN_KEY, response.accessToken);
+        }
+      })
+    );
+  }
+
+  register(fullName: string, email: string, password: string): Observable<any> {
+    return this.http.post<any>(`${this.API}/register`, { fullName, email, password });
+  }
+
+  logout(): void {
+    if (this.isBrowser()) {
+      localStorage.removeItem(this.TOKEN_KEY);
+    }
+  }
+
+  getToken(): string | null {
+    if (!this.isBrowser()) return null;
+    return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  isLoggedIn(): boolean {
+    const token = this.getToken();
+    if (!token) return false;
+
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.exp * 1000 > Date.now();
+    } catch {
+      this.logout();
+      return false;
+    }
+  }
+
+  getRole(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.role ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  // ADD THIS METHOD - fixes all header.html errors
+  hasRole(...roles: string[]): boolean {
+    const userRole = this.getRole();
+    return userRole !== null && roles.includes(userRole);
+  }
+}
+
+
+
+====================================================================================================
+FILE: app\core\services\user.service.ts
+====================================================================================================
+// src/app/core/services/user.service.ts
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface UserResponseDto {
+  id: string;
+  uuid: string;
+  cin: string | null;
+  email: string;
+  role: string;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+  phoneNumber: string | null;
+  address: string | null;
+  status: string | null;
+  emailVerified: boolean;
+  twoFactorEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  lastLoginAt: string | null;
+  deletedAt: string | null;
+}
+
+export interface PageResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+}
+
+export interface UserCreateRequest {
+  email: string;
+  password: string;
+  cin?: string;
+  role?: string;
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
+  address?: string;
+  status?: string;
+}
+
+export interface UserUpdateRequest {
+  cin?: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
+  address?: string;
+  status?: string;
+  role?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class UserService {
+  private readonly API = 'http://localhost:1999/api/users';
+  private http = inject(HttpClient);
+
+  listUsers(
+    page: number,
+    size: number,
+    filters: {
+      email?: string;
+      firstName?: string;
+      lastName?: string;
+      cin?: string;
+      phoneNumber?: string;
+    }
+  ): Observable<PageResponse<UserResponseDto>> {
+    let params = new HttpParams()
+      .set('page', page)
+      .set('size', size)
+      .set('sort', 'createdAt,desc');
+
+    if (filters.email) params = params.set('email', filters.email);
+    if (filters.firstName) params = params.set('firstName', filters.firstName);
+    if (filters.lastName) params = params.set('lastName', filters.lastName);
+    if (filters.cin) params = params.set('cin', filters.cin);
+    if (filters.phoneNumber) params = params.set('phoneNumber', filters.phoneNumber);
+
+    return this.http.get<PageResponse<UserResponseDto>>(this.API, { params });
+  }
+
+  createUser(body: UserCreateRequest): Observable<UserResponseDto> {
+    return this.http.post<UserResponseDto>(this.API, body);
+  }
+
+  updateUser(id: string, body: UserUpdateRequest): Observable<UserResponseDto> {
+    return this.http.put<UserResponseDto>(`${this.API}/${id}`, body);
+  }
+
+  deleteUser(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.API}/${id}`);
+  }
+}
+
+
+
+====================================================================================================
+FILE: app\footer\footer.html
+====================================================================================================
+<footer class="footer bg-darkindigo text-white px-6 py-16">
+  <div class="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-12">
+    
+    <div class="space-y-4">
+      <h2 class="text-3xl font-bold text-indigo">ESM</h2>
+      <p class="text-white/80">
+        Empowering students worldwide to achieve fluency and career success through top-tier English language education.
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      <h3 class="text-xl font-semibold">Quick Links</h3>
+      <ul class="space-y-2 text-white/80">
+        <li><a href="#" class="hover:text-indigo transition">About Us</a></li>
+        <li><a href="#" class="hover:text-indigo transition">Our Courses</a></li>
+        <li><a href="#" class="hover:text-indigo transition">Instructors</a></li>
+        <li><a href="#" class="hover:text-indigo transition">Pricing</a></li>
+      </ul>
+    </div>
+
+    <div class="space-y-4">
+      <h3 class="text-xl font-semibold">Contact Us</h3>
+      <ul class="space-y-2 text-white/80">
+        <li>Email: support@esm.edu</li>
+        <li>Phone: +1 234 567 890</li>
+        <li>Location: Global Online Campus</li>
+      </ul>
+    </div>
+    
+  </div>
+  
+  <div class="container mx-auto mt-12 pt-8 border-t border-white/10 text-center text-white/60">
+    <p>© 2026 English School Management (ESM). All rights reserved.</p>
+  </div>
+</footer>
+
+
+====================================================================================================
+FILE: app\footer\footer.spec.ts
+====================================================================================================
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Footer } from './footer';
+
+describe('Footer', () => {
+  let component: Footer;
+  let fixture: ComponentFixture<Footer>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Footer]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Footer);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+
+
+====================================================================================================
+FILE: app\footer\footer.ts
+====================================================================================================
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-footer',
+  standalone: true,
+  templateUrl: './footer.html',
+  styleUrl: './footer.css'
+})
+export class Footer {}
+
+
+
+====================================================================================================
+FILE: app\header\header.html
+====================================================================================================
+<header class="bg-white border-b border-border sticky top-0 z-50">
+  <nav class="mx-0 lg:mx-12 px-4 sm:px-6 lg:px-8">
+    <div class="flex h-28 items-center justify-between">
+
+      <!-- Logo -->
+      <div class="shrink-0">
+        <a routerLink="/">
+          <img src="assets/images/logo.png" alt="App Logo" class="h-12 w-auto" />
+        </a>
+      </div>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex md:items-center md:gap-12 text-lg">
+        <a routerLink="/" routerLinkActive="text-primary" [routerLinkActiveOptions]="{exact:true}"
+           class="text-content hover:text-primary transition-colors duration-200">Home</a>
+
+        @if (auth.isLoggedIn()) {
+          <!-- Items visible to all authenticated users -->
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Courses</a>
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Events</a>
+
+          @if (auth.hasRole('ADMIN')) {
+            <a routerLink="/backoffice" routerLinkActive="text-primary"
+               class="text-content hover:text-primary transition-colors duration-200">Admin Panel</a>
+          }
+
+          @if (auth.hasRole('TUTOR')) {
+            <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">My Classes</a>
+          }
+
+          @if (auth.hasRole('PARENT')) {
+            <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">My Children</a>
+          }
+
+          @if (auth.hasRole('USER')) {
+            <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">My Progress</a>
+          }
+        } @else {
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Courses</a>
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Events</a>
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">About</a>
+        }
+      </div>
+
+      <!-- Auth Button (desktop) -->
+      <div class="hidden md:flex items-center gap-3">
+        @if (auth.isLoggedIn()) {
+          <span class="text-sm text-content font-medium px-2">{{ auth.getRole() }}</span>
+          <button
+            (click)="logout()"
+            class="bg-white text-primary border border-primary px-8 text-lg py-4 cursor-pointer rounded-sm hover:bg-primary hover:text-white transition-colors duration-200"
+          >
+            Log Out
+          </button>
+        } @else {
+          <button
+            routerLink="/signin"
+            class="bg-primary text-white px-8 text-lg py-4 cursor-pointer rounded-sm hover:bg-white hover:text-primary hover:border-primary border transition-colors duration-200"
+          >
+            Log In
+          </button>
+        }
+      </div>
+
+      <!-- Mobile menu button -->
+      <div class="md:hidden">
+        <button
+          type="button"
+          class="text-content hover:text-primary"
+          id="mobile-menu-button"
+          aria-expanded="false"
+          aria-controls="mobile-menu">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="hidden md:hidden" id="mobile-menu">
+      <div class="space-y-1 px-2 pb-3 pt-2">
+        <a routerLink="/" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Home</a>
+        <a routerLink="/" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Courses</a>
+        <a routerLink="/" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Events</a>
+
+        @if (auth.hasRole('ADMIN')) {
+          <a routerLink="/backoffice" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Admin Panel</a>
+        }
+
+        @if (auth.isLoggedIn()) {
+          <button (click)="logout()" class="w-full mt-4 bg-white border border-primary text-primary px-6 py-2 rounded-md hover:bg-primary hover:text-white transition-colors duration-200">
+            Log Out
+          </button>
+        } @else {
+          <button routerLink="/signin" class="w-full mt-4 bg-primary text-white px-6 py-2 rounded-md hover:bg-secondary transition-colors duration-200">
+            Log In
+          </button>
+        }
+      </div>
+    </div>
+
+  </nav>
+</header>
+
+
+====================================================================================================
+FILE: app\header\header.spec.ts
+====================================================================================================
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Header } from './header';
+
+describe('Header', () => {
+  let component: Header;
+  let fixture: ComponentFixture<Header>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Header]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Header);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+
+
+====================================================================================================
+FILE: app\header\header.ts
+====================================================================================================
+// src/app/header/header.ts
+import { Component, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../core/services/auth.service';
+
+@Component({
+  selector: 'app-header',
+  standalone: true,
+  imports: [RouterModule],
+  templateUrl: './header.html',
+  styleUrls: ['./header.css']
+})
+export class Header implements OnInit {
+  private platformId = inject(PLATFORM_ID);
+  auth = inject(AuthService);
+  private router = inject(Router);
+
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.setupMobileMenu();
+    }
+  }
+
+  logout(): void {
+    this.auth.logout();
+    this.router.navigate(['/signin']);
+  }
+
+  private setupMobileMenu(): void {
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuButton?.addEventListener('click', () => {
+      const isHidden = mobileMenu?.classList.contains('hidden');
+      if (isHidden) {
+        mobileMenu?.classList.remove('hidden');
+        mobileMenuButton?.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileMenu?.classList.add('hidden');
+        mobileMenuButton?.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+}
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-dashboard.html
+====================================================================================================
+<!-- src/app/pages/admin/admin-dashboard.html -->
+
+<!-- quick stats -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-1">
+  <div class="bg-white rounded-2xl border border-gray-200 p-5">
+    <h3 class="text-sm font-semibold text-gray-600 mb-1">Enrolled Students</h3>
+    <p class="text-2xl font-bold text-yellow-400">420</p>
+    <p class="text-xs text-gray-400 mt-2">Across all English levels</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-5">
+    <h3 class="text-sm font-semibold text-gray-600 mb-1">Active Classes Today</h3>
+    <p class="text-2xl font-bold text-violet-500">18</p>
+    <p class="text-xs text-gray-400 mt-2">Morning &amp; evening sessions</p>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-5">
+    <h3 class="text-sm font-semibold text-gray-600 mb-1">Average Attendance</h3>
+    <p class="text-2xl font-bold text-pink-600">94%</p>
+    <p class="text-xs text-gray-400 mt-2">Last 30 days</p>
+  </div>
+</section>
+
+<!-- analytics section -->
+<section class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+  <h3 class="text-lg font-semibold text-gray-900 mb-2">Academic Analytics</h3>
+  <p class="text-sm text-gray-600 mb-4">
+    Track attendance rates, class fill rates, and exam performance across all English courses and age groups.
+  </p>
+  <div
+    class="h-40 border-2 border-dashed border-gray-200 rounded-xl flex items-center justify-center text-xs text-gray-400"
+  >
+    Attendance / performance charts placeholder
+  </div>
+</section>
+
+<!-- logs section -->
+<section class="bg-white rounded-2xl border border-gray-200 p-6 mb-10">
+  <h3 class="text-lg font-semibold text-gray-900 mb-2">Activity Logs</h3>
+  <p class="text-sm text-gray-600 mb-4">
+    Review recent changes such as new enrolments, class reallocations, attendance edits, and fee updates.
+  </p>
+  <div
+    class="h-32 border-2 border-dashed border-gray-200 rounded-xl flex items-center justify-center text-xs text-gray-400"
+  >
+    Admin activity / audit log placeholder
+  </div>
+</section>
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-dashboard.ts
+====================================================================================================
+// src/app/pages/admin/admin-dashboard.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-admin-dashboard',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './admin-dashboard.html'
+})
+export class AdminDashboard {}
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-layout.html
+====================================================================================================
+<!-- src/app/pages/admin/admin-layout.html -->
+<div class="min-h-screen bg-gray-50">
+  <!-- top banner -->
+  <div class="bg-white h-30 p-10 shadow-xs text-gray-700">
+    <div class="container mx-auto px-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-gray-600">English School Admin Panel</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          Manage students, teachers, classes, and attendance for your English language school.
+        </p>
+      </div>
+      <div class="text-right flex items-center gap-4">
+        <div>
+          <p class="text-sm font-medium text-gray-700">Good morning, Admin</p>
+          <p class="text-xs text-gray-500">Academic Year 2025 / 2026</p>
+        </div>
+        <div class="size-12 bg-gray-200 rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- main container -->
+  <div class="container mx-auto px-4">
+    <!-- user banner -->
+    <div class="bg-primary h-50 p-10 rounded-2xl mt-10 text-white">
+      <h1 class="text-4xl font-bold mb-4">English School Manager</h1>
+      <p class="text-lg">
+        Monitor enrolments, track attendance, follow student progress, and coordinate teachers and classes
+        across all English programs.
+      </p>
+    </div>
+
+    <!-- layout: sidebar + content -->
+    <div class="mt-10 flex gap-8">
+      <!-- side navigation -->
+      <aside class="w-80 bg-white rounded-md shadow-sm p-4">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+          Navigation
+        </h2>
+        <nav class="space-y-4 text-md">
+          <a
+            routerLink="dashboard"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            Dashboard Overview
+          </a>
+
+          <a
+            routerLink="users"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            Students &amp; Teachers
+          </a>
+
+
+
+          <a
+            routerLink="settings"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            School Settings
+          </a>
+        </nav>
+      </aside>
+
+      <!-- content area -->
+      <main class="flex-1">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</div>
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-layout.ts
+====================================================================================================
+// src/app/pages/admin/admin-layout.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+
+@Component({
+  selector: 'app-admin-layout',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './admin-layout.html'
+})
+export class AdminLayout {}
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-settings.html
+====================================================================================================
+<!-- src/app/pages/admin/admin-settings.html -->
+<section class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+  <h3 class="text-lg font-semibold text-gray-900 mb-2">School Settings</h3>
+  <p class="text-sm text-gray-600 mb-4">
+    Configure terms, class schedules, grading scales, and communication preferences for your English programs.
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-gray-50 rounded-xl p-4">
+      <h4 class="text-sm font-semibold text-gray-800 mb-1">Academic Structure</h4>
+      <p class="text-xs text-gray-500">
+        Define levels, course durations, and exam periods (IELTS, TOEFL, internal exams).
+      </p>
+    </div>
+    <div class="bg-gray-50 rounded-xl p-4">
+      <h4 class="text-sm font-semibold text-gray-800 mb-1">Attendance &amp; Policies</h4>
+      <p class="text-xs text-gray-500">
+        Set attendance rules, lateness thresholds, and automated absence notifications to parents.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-settings.ts
+====================================================================================================
+// src/app/pages/admin/admin-settings.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-admin-settings',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './admin-settings.html'
+})
+export class AdminSettings {}
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-users.html
+====================================================================================================
+<!-- src/app/pages/admin/admin-users.html -->
+<section class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h3 class="text-lg font-semibold text-gray-900 mb-1">Users</h3>
+      <p class="text-sm text-gray-600">
+        Manage all users of the platform. Filter, create and update user accounts.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="openCreateModal()"
+      class="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+    >
+      + New User
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="mb-4 grid grid-cols-1 md:grid-cols-5 gap-3">
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+      <input type="text" formControlName="email"
+        class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+        placeholder="Search email" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">First Name</label>
+      <input type="text" formControlName="firstName"
+        class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+        placeholder="First name" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">Last Name</label>
+      <input type="text" formControlName="lastName"
+        class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+        placeholder="Last name" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">CIN</label>
+      <input type="text" formControlName="cin"
+        class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+        placeholder="CIN (8 digits)" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+      <input type="text" formControlName="phoneNumber"
+        class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
+        placeholder="Phone number" />
+    </div>
+    <div class="md:col-span-5 flex justify-end gap-2 mt-2">
+      <button type="button" (click)="clearFilters()"
+        class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs text-gray-700 hover:bg-gray-50">
+        Clear
+      </button>
+      <button type="submit"
+        class="px-3 py-1.5 rounded-lg bg-blue-600 text-xs text-white hover:bg-blue-700">
+        Apply Filters
+      </button>
+    </div>
+  </form>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="mb-3 text-sm text-red-600">{{ errorMessage }}</div>
+
+  <!-- Table -->
+  <div class="overflow-x-auto border border-gray-200 rounded-xl">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+        <tr>
+          <th class="px-3 py-2 text-left">Email</th>
+          <th class="px-3 py-2 text-left">Full Name</th>
+          <th class="px-3 py-2 text-left">CIN</th>
+          <th class="px-3 py-2 text-left">Phone</th>
+          <th class="px-3 py-2 text-left">Role</th>
+          <th class="px-3 py-2 text-left">Status</th>
+          <th class="px-3 py-2 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="loading">
+          <td colspan="7" class="px-3 py-4 text-center text-gray-500">Loading users...</td>
+        </tr>
+
+        <ng-container *ngIf="!loading">
+          <tr *ngIf="users.length === 0">
+            <td colspan="7" class="px-3 py-4 text-center text-gray-500">No users found.</td>
+          </tr>
+
+          <tr *ngFor="let user of users" class="border-t border-gray-100 hover:bg-gray-50">
+            <td class="px-3 py-2">{{ user.email }}</td>
+            <td class="px-3 py-2">{{ user.firstName || '' }} {{ user.lastName || '' }}</td>
+            <td class="px-3 py-2">{{ user.cin || '-' }}</td>
+            <td class="px-3 py-2">{{ user.phoneNumber || '-' }}</td>
+            <td class="px-3 py-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
+                {{ user.role }}
+              </span>
+            </td>
+            <td class="px-3 py-2">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                [ngClass]="{
+                  'bg-green-50 text-green-700': user.status === 'ACTIVE',
+                  'bg-yellow-50 text-yellow-700': user.status === 'PENDING',
+                  'bg-red-50 text-red-700': user.status === 'SUSPENDED'
+                }">
+                {{ user.status || 'N/A' }}
+              </span>
+            </td>
+            <td class="px-3 py-2 text-right space-x-2">
+              <button type="button" (click)="openEditModal(user)"
+                class="px-2 py-1 text-xs rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">
+                Edit
+              </button>
+              <button type="button" (click)="deleteUser(user)"
+                class="px-2 py-1 text-xs rounded-md border border-red-300 text-red-600 hover:bg-red-50">
+                Delete
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="flex items-center justify-between mt-4 text-xs text-gray-600" *ngIf="totalElements > 0">
+    <div>Page {{ pageIndex + 1 }} of {{ totalPages }} – {{ totalElements }} users</div>
+    <div class="space-x-2">
+      <button type="button" (click)="prevPage()" [disabled]="pageIndex === 0"
+        class="px-3 py-1 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+        Previous
+      </button>
+      <button type="button" (click)="nextPage()" [disabled]="(pageIndex + 1) >= totalPages"
+        class="px-3 py-1 rounded-lg border border-gray-300 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+        Next
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Create User Modal -->
+<div *ngIf="showCreateModal" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-gray-900">Create User</h2>
+      <button type="button" (click)="closeCreateModal()" class="text-gray-500 hover:text-gray-700">✕</button>
+    </div>
+    <!-- Create User Modal (replace only inside form) -->
+<form [formGroup]="createForm" (ngSubmit)="submitCreate()" class="space-y-3">
+  <div>
+    <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+    <input
+      type="email"
+      formControlName="email"
+      class="w-full border rounded-lg px-3 py-1.5 text-sm"
+      [class.border-red-500]="hasError(createForm, 'email', 'required') || hasError(createForm, 'email', 'email')"
+    />
+    <p *ngIf="hasError(createForm, 'email', 'required')" class="text-xs text-red-600 mt-1">
+      Email is required.
+    </p>
+    <p *ngIf="hasError(createForm, 'email', 'email')" class="text-xs text-red-600 mt-1">
+      Enter a valid email.
+    </p>
+  </div>
+
+  <div>
+    <label class="block text-xs font-medium text-gray-600 mb-1">Password</label>
+    <input
+      type="password"
+      formControlName="password"
+      class="w-full border rounded-lg px-3 py-1.5 text-sm"
+      [class.border-red-500]="hasError(createForm, 'password', 'required') || hasError(createForm, 'password', 'minlength')"
+    />
+    <p *ngIf="hasError(createForm, 'password', 'required')" class="text-xs text-red-600 mt-1">
+      Password is required.
+    </p>
+    <p *ngIf="hasError(createForm, 'password', 'minlength')" class="text-xs text-red-600 mt-1">
+      Minimum 6 characters.
+    </p>
+  </div>
+
+  <div>
+    <label class="block text-xs font-medium text-gray-600 mb-1">CIN</label>
+    <input
+      type="text"
+      formControlName="cin"
+      placeholder="8 digits"
+      class="w-full border rounded-lg px-3 py-1.5 text-sm"
+      [class.border-red-500]="hasError(createForm, 'cin', 'pattern')"
+    />
+    <p *ngIf="hasError(createForm, 'cin', 'pattern')" class="text-xs text-red-600 mt-1">
+      CIN must be exactly 8 digits.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">First Name</label>
+      <input
+        type="text"
+        formControlName="firstName"
+        class="w-full border rounded-lg px-3 py-1.5 text-sm"
+        [class.border-red-500]="hasError(createForm, 'firstName', 'required') || hasError(createForm, 'firstName', 'minlength')"
+      />
+      <p *ngIf="hasError(createForm, 'firstName', 'required')" class="text-xs text-red-600 mt-1">
+        First name is required.
+      </p>
+      <p *ngIf="hasError(createForm, 'firstName', 'minlength')" class="text-xs text-red-600 mt-1">
+        First name is too short.
+      </p>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">Last Name</label>
+      <input
+        type="text"
+        formControlName="lastName"
+        class="w-full border rounded-lg px-3 py-1.5 text-sm"
+        [class.border-red-500]="hasError(createForm, 'lastName', 'required') || hasError(createForm, 'lastName', 'minlength')"
+      />
+      <p *ngIf="hasError(createForm, 'lastName', 'required')" class="text-xs text-red-600 mt-1">
+        Last name is required.
+      </p>
+      <p *ngIf="hasError(createForm, 'lastName', 'minlength')" class="text-xs text-red-600 mt-1">
+        Last name is too short.
+      </p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-3">
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">Role</label>
+      <select
+        formControlName="role"
+        class="w-full border rounded-lg px-3 py-1.5 text-sm"
+        [class.border-red-500]="hasError(createForm, 'role', 'required')"
+      >
+        <option value="ADMIN">ADMIN</option>
+        <option value="TUTOR">TUTOR</option>
+        <option value="STUDENT">STUDENT</option>
+        <option value="PARENT">PARENT</option>
+        <option value="USER">USER</option>
+      </select>
+      <p *ngIf="hasError(createForm, 'role', 'required')" class="text-xs text-red-600 mt-1">
+        Role is required.
+      </p>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-gray-600 mb-1">Status</label>
+      <select formControlName="status" class="w-full border rounded-lg px-3 py-1.5 text-sm">
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="PENDING">PENDING</option>
+        <option value="SUSPENDED">SUSPENDED</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+    <input
+      type="text"
+      formControlName="phoneNumber"
+      class="w-full border rounded-lg px-3 py-1.5 text-sm"
+      [class.border-red-500]="hasError(createForm, 'phoneNumber', 'required') || hasError(createForm, 'phoneNumber', 'minlength')"
+    />
+    <p *ngIf="hasError(createForm, 'phoneNumber', 'required')" class="text-xs text-red-600 mt-1">
+      Phone is required.
+    </p>
+    <p *ngIf="hasError(createForm, 'phoneNumber', 'minlength')" class="text-xs text-red-600 mt-1">
+      Phone is too short.
+    </p>
+  </div>
+
+  <div>
+    <label class="block text-xs font-medium text-gray-600 mb-1">Address</label>
+    <input
+      type="text"
+      formControlName="address"
+      class="w-full border rounded-lg px-3 py-1.5 text-sm"
+      [class.border-red-500]="hasError(createForm, 'address', 'required') || hasError(createForm, 'address', 'minlength')"
+    />
+    <p *ngIf="hasError(createForm, 'address', 'required')" class="text-xs text-red-600 mt-1">
+      Address is required.
+    </p>
+    <p *ngIf="hasError(createForm, 'address', 'minlength')" class="text-xs text-red-600 mt-1">
+      Address is too short.
+    </p>
+  </div>
+
+  <div class="flex justify-end gap-2 pt-2">
+    <button
+      type="button"
+      (click)="closeCreateModal()"
+      class="px-4 py-1.5 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
+    >
+      Cancel
+    </button>
+    <button
+      type="submit"
+      class="px-4 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+    >
+      Create
+    </button>
+  </div>
+</form>
+
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div *ngIf="showEditModal" class="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-gray-900">Edit User</h2>
+      <button type="button" (click)="closeEditModal()" class="text-gray-500 hover:text-gray-700">✕</button>
+    </div>
+    <!-- Edit User Modal (replace only inside form) -->
+    <form [formGroup]="editForm" (ngSubmit)="submitEdit()" class="space-y-3">
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+        <input
+          type="email"
+          formControlName="email"
+          class="w-full border rounded-lg px-3 py-1.5 text-sm"
+          [class.border-red-500]="hasError(editForm, 'email', 'required') || hasError(editForm, 'email', 'email')"
+        />
+        <p *ngIf="hasError(editForm, 'email', 'required')" class="text-xs text-red-600 mt-1">
+          Email is required.
+        </p>
+        <p *ngIf="hasError(editForm, 'email', 'email')" class="text-xs text-red-600 mt-1">
+          Enter a valid email.
+        </p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">CIN</label>
+        <input
+          type="text"
+          formControlName="cin"
+          placeholder="8 digits"
+          class="w-full border rounded-lg px-3 py-1.5 text-sm"
+          [class.border-red-500]="hasError(editForm, 'cin', 'pattern')"
+        />
+        <p *ngIf="hasError(editForm, 'cin', 'pattern')" class="text-xs text-red-600 mt-1">
+          CIN must be exactly 8 digits.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">First Name</label>
+          <input
+            type="text"
+            formControlName="firstName"
+            class="w-full border rounded-lg px-3 py-1.5 text-sm"
+            [class.border-red-500]="hasError(editForm, 'firstName', 'required') || hasError(editForm, 'firstName', 'minlength')"
+          />
+          <p *ngIf="hasError(editForm, 'firstName', 'required')" class="text-xs text-red-600 mt-1">
+            First name is required.
+          </p>
+          <p *ngIf="hasError(editForm, 'firstName', 'minlength')" class="text-xs text-red-600 mt-1">
+            First name is too short.
+          </p>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Last Name</label>
+          <input
+            type="text"
+            formControlName="lastName"
+            class="w-full border rounded-lg px-3 py-1.5 text-sm"
+            [class.border-red-500]="hasError(editForm, 'lastName', 'required') || hasError(editForm, 'lastName', 'minlength')"
+          />
+          <p *ngIf="hasError(editForm, 'lastName', 'required')" class="text-xs text-red-600 mt-1">
+            Last name is required.
+          </p>
+          <p *ngIf="hasError(editForm, 'lastName', 'minlength')" class="text-xs text-red-600 mt-1">
+            Last name is too short.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Role</label>
+          <select
+            formControlName="role"
+            class="w-full border rounded-lg px-3 py-1.5 text-sm"
+            [class.border-red-500]="hasError(editForm, 'role', 'required')"
+          >
+            <option value="ADMIN">ADMIN</option>
+            <option value="TUTOR">TUTOR</option>
+            <option value="STUDENT">STUDENT</option>
+            <option value="PARENT">PARENT</option>
+            <option value="USER">USER</option>
+          </select>
+          <p *ngIf="hasError(editForm, 'role', 'required')" class="text-xs text-red-600 mt-1">
+            Role is required.
+          </p>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Status</label>
+          <select formControlName="status" class="w-full border rounded-lg px-3 py-1.5 text-sm">
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="PENDING">PENDING</option>
+            <option value="SUSPENDED">SUSPENDED</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+        <input
+          type="text"
+          formControlName="phoneNumber"
+          class="w-full border rounded-lg px-3 py-1.5 text-sm"
+          [class.border-red-500]="hasError(editForm, 'phoneNumber', 'required') || hasError(editForm, 'phoneNumber', 'minlength')"
+        />
+        <p *ngIf="hasError(editForm, 'phoneNumber', 'required')" class="text-xs text-red-600 mt-1">
+          Phone is required.
+        </p>
+        <p *ngIf="hasError(editForm, 'phoneNumber', 'minlength')" class="text-xs text-red-600 mt-1">
+          Phone is too short.
+        </p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Address</label>
+        <input
+          type="text"
+          formControlName="address"
+          class="w-full border rounded-lg px-3 py-1.5 text-sm"
+          [class.border-red-500]="hasError(editForm, 'address', 'required') || hasError(editForm, 'address', 'minlength')"
+        />
+        <p *ngIf="hasError(editForm, 'address', 'required')" class="text-xs text-red-600 mt-1">
+          Address is required.
+        </p>
+        <p *ngIf="hasError(editForm, 'address', 'minlength')" class="text-xs text-red-600 mt-1">
+          Address is too short.
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          (click)="closeEditModal()"
+          class="px-4 py-1.5 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="px-4 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin-users.ts
+====================================================================================================
+// src/app/pages/admin/admin-users.ts
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
+import { UserService, UserResponseDto } from '../../core/services/user.service';
+
+@Component({
+  selector: 'app-admin-users',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './admin-users.html'
+})
+export class AdminUsers implements OnInit {
+  private userService = inject(UserService);
+  private fb = inject(FormBuilder);
+
+  users: UserResponseDto[] = [];
+  totalElements = 0;
+  pageSize = 10;
+  pageIndex = 0;
+  loading = false;
+  errorMessage = '';
+
+  filterForm = this.fb.group({
+    email: ['' as string | null],
+    firstName: ['' as string | null],
+    lastName: ['' as string | null],
+    cin: ['' as string | null],
+    phoneNumber: ['' as string | null]
+  });
+
+  showCreateModal = false;
+  createForm: FormGroup = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    cin: ['', [Validators.pattern(/^\d{8}$/)]],
+    role: ['USER', [Validators.required]],
+    firstName: ['', [Validators.required, Validators.minLength(2)]],
+    lastName: ['', [Validators.required, Validators.minLength(2)]],
+    phoneNumber: ['', [Validators.required, Validators.minLength(6)]],
+    address: ['', [Validators.required, Validators.minLength(4)]],
+    status: ['ACTIVE', [Validators.required]]
+  });
+
+  showEditModal = false;
+  editForm: FormGroup = this.fb.group({
+    id: [''],
+    email: ['', [Validators.required, Validators.email]],
+    cin: ['', [Validators.pattern(/^\d{8}$/)]],
+    role: ['', [Validators.required]],
+    firstName: ['', [Validators.required, Validators.minLength(2)]],
+    lastName: ['', [Validators.required, Validators.minLength(2)]],
+    phoneNumber: ['', [Validators.required, Validators.minLength(6)]],
+    address: ['', [Validators.required, Validators.minLength(4)]],
+    status: ['', [Validators.required]]
+  });
+
+  ngOnInit(): void {
+    this.loadUsers();
+  }
+
+  loadUsers(page: number = this.pageIndex): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    const raw = this.filterForm.value;
+    const filters = {
+      email: raw.email ?? undefined,
+      firstName: raw.firstName ?? undefined,
+      lastName: raw.lastName ?? undefined,
+      cin: raw.cin ?? undefined,
+      phoneNumber: raw.phoneNumber ?? undefined
+    };
+
+    this.userService.listUsers(page, this.pageSize, filters).subscribe({
+      next: (pageData) => {
+        this.users = pageData.content;
+        this.totalElements = pageData.totalElements;
+        this.pageIndex = pageData.number;
+        this.pageSize = pageData.size;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('LOAD USERS ERROR', err);
+        this.errorMessage = 'Failed to load users';
+        this.loading = false;
+      }
+    });
+  }
+
+  applyFilters(): void {
+    this.pageIndex = 0;
+    this.loadUsers(0);
+  }
+
+  clearFilters(): void {
+    this.filterForm.reset({
+      email: null,
+      firstName: null,
+      lastName: null,
+      cin: null,
+      phoneNumber: null
+    });
+    this.pageIndex = 0;
+    this.loadUsers(0);
+  }
+
+  get totalPages(): number {
+    return this.pageSize > 0 ? Math.ceil(this.totalElements / this.pageSize) : 0;
+  }
+
+  prevPage(): void {
+    if (this.pageIndex > 0) {
+      this.loadUsers(this.pageIndex - 1);
+    }
+  }
+
+  nextPage(): void {
+    if (this.pageIndex < this.totalPages - 1) {
+      this.loadUsers(this.pageIndex + 1);
+    }
+  }
+
+  openCreateModal(): void {
+    this.createForm.reset({
+      email: '',
+      password: '',
+      cin: '',
+      role: 'USER',
+      firstName: '',
+      lastName: '',
+      phoneNumber: '',
+      address: '',
+      status: 'ACTIVE'
+    });
+    this.createForm.markAsPristine();
+    this.createForm.markAsUntouched();
+    this.showCreateModal = true;
+  }
+
+  closeCreateModal(): void {
+    this.showCreateModal = false;
+  }
+
+  submitCreate(): void {
+    if (this.createForm.invalid) {
+      this.createForm.markAllAsTouched();
+      return;
+    }
+
+    this.userService.createUser(this.createForm.value).subscribe({
+      next: () => {
+        this.showCreateModal = false;
+        this.loadUsers();
+      },
+      error: (err) => {
+        console.error(err);
+        this.errorMessage = 'Failed to create user';
+      }
+    });
+  }
+
+  openEditModal(user: UserResponseDto): void {
+    this.editForm.reset({
+      id: user.id,
+      email: user.email,
+      cin: user.cin,
+      role: user.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phoneNumber: user.phoneNumber,
+      address: user.address,
+      status: user.status
+    });
+    this.editForm.markAsPristine();
+    this.editForm.markAsUntouched();
+    this.showEditModal = true;
+  }
+
+  closeEditModal(): void {
+    this.showEditModal = false;
+  }
+
+  submitEdit(): void {
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
+    const id = this.editForm.get('id')?.value;
+    if (!id) return;
+
+    const payload = {
+      email: this.editForm.value.email,
+      cin: this.editForm.value.cin,
+      role: this.editForm.value.role,
+      firstName: this.editForm.value.firstName,
+      lastName: this.editForm.value.lastName,
+      phoneNumber: this.editForm.value.phoneNumber,
+      address: this.editForm.value.address,
+      status: this.editForm.value.status
+    };
+
+    this.userService.updateUser(id, payload).subscribe({
+      next: () => {
+        this.showEditModal = false;
+        this.loadUsers();
+      },
+      error: (err) => {
+        console.error(err);
+        this.errorMessage = 'Failed to update user';
+      }
+    });
+  }
+
+  deleteUser(user: UserResponseDto): void {
+    if (!confirm(`Delete user ${user.email}?`)) return;
+
+    this.userService.deleteUser(user.id).subscribe({
+      next: () => this.loadUsers(),
+      error: (err) => {
+        console.error(err);
+        this.errorMessage = 'Failed to delete user';
+      }
+    });
+  }
+
+  hasError(form: FormGroup, controlName: string, error: string): boolean {
+    const control = form.get(controlName);
+    return !!control && control.touched && control.hasError(error);
+  }
+}
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin.html
+====================================================================================================
+
+
+
+====================================================================================================
+FILE: app\pages\admin\admin.ts
+====================================================================================================
+// src/app/pages/admin/admin.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+
+@Component({
+  selector: 'app-admin',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  template: `
+    <div class="min-h-screen bg-gray-100 p-8">
+      <div class="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-6">Admin Dashboard</h1>
+        <p class="text-lg text-gray-700 mb-4">Welcome Admin! This is your admin panel.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-blue-50 p-6 rounded-lg">
+            <h3 class="text-xl font-semibold mb-2">Manage Users</h3>
+            <p class="text-blue-700">View and edit all users</p>
+          </div>
+          <div class="bg-green-50 p-6 rounded-lg">
+            <h3 class="text-xl font-semibold mb-2">System Settings</h3>
+            <p class="text-green-700">Configure app settings</p>
+          </div>
+          <div class="bg-purple-50 p-6 rounded-lg">
+            <h3 class="text-xl font-semibold mb-2">Reports</h3>
+            <p class="text-purple-700">Generate analytics</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+  styleUrls: ['./admin.css'] // Add Tailwind or custom CSS
+})
+export class Admin {}
+
+
+
+====================================================================================================
+FILE: app\pages\backoffice\backoffice.html
+====================================================================================================
+<!-- page wrapper -->
+<div class="min-h-screen bg-gray-50">
+
+  <!-- top banner -->
+  <div class="bg-white h-30 p-10 shadow-xs text-gray-700">
+    <div class="container mx-auto px-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-gray-600">English School Admin Panel</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          Manage students, teachers, classes, and attendance for your English language school.
+        </p>
+      </div>
+      <div class="text-right flex items-center gap-4">
+        <div>
+        <p class="text-sm font-medium text-gray-700">Good morning, Admin</p>
+        <p class="text-xs text-gray-500">Academic Year 2025 / 2026</p>
+        </div>
+        <div class="size-12 bg-gray-200 rounded-full">
+            
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- main container -->
+  <div class="container mx-auto px-4">
+
+    <!-- user banner -->
+    <div class="bg-primary h-50 p-10 rounded-2xl mt-10 text-white">
+      <h1 class="text-4xl font-bold mb-4">English School Manager</h1>
+      <p class="text-lg">
+        Monitor enrolments, track attendance, follow student progress, and coordinate teachers and classes
+        across all English programs.
+      </p>
+    </div>
+
+    <!-- layout: sidebar + content, still within container -->
+    <div class="mt-10 flex gap-8">
+
+      <!-- side navigation: 5 links -->
+      <aside class="w-80 bg-white rounded-md shadow-sm  p-4 ">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+          Navigation
+        </h2>
+        <nav class="space-y-4 text-md">
+          <a href="#dashboard" class="block px-3 py-2 rounded-lg text-violet-700 hover:bg-gray-100 bg-gray-50 font-medium">
+            Dashboard Overview
+          </a>
+          <a href="#users" class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium">
+            Students & Teachers
+          </a>
+          <a href="#settings" class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium">
+            School Settings
+          </a>
+          <a href="#analytics" class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium">
+            Academic Analytics
+          </a>
+          <a href="#logs" class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium">
+            Activity Logs
+          </a>
+        </nav>
+      </aside>
+
+      <!-- content area -->
+      <main class="flex-1">
+
+        <!-- quick stats -->
+        <section id="dashboard" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 mt-1">
+          <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h3 class="text-sm font-semibold text-gray-600 mb-1">Enrolled Students</h3>
+            <p class="text-2xl font-bold text-yellow-400">420</p>
+            <p class="text-xs text-gray-400 mt-2">Across all English levels</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h3 class="text-sm font-semibold text-gray-600 mb-1">Active Classes Today</h3>
+            <p class="text-2xl font-bold text-violet-500">18</p>
+            <p class="text-xs text-gray-400 mt-2">Morning & evening sessions</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-200 p-5">
+            <h3 class="text-sm font-semibold text-gray-600 mb-1">Average Attendance</h3>
+            <p class="text-2xl font-bold text-pink-600">94%</p>
+            <p class="text-xs text-gray-400 mt-2">Last 30 days</p>
+          </div>
+        </section>
+
+        <!-- users section -->
+        <section id="users" class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Students & Teachers</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Manage student profiles, teacher assignments, and classroom groups for each English level
+            (Beginner, Intermediate, Advanced, Exam Prep).
+          </p>
+          <div class="h-24 border-2 border-dashed border-gray-200 rounded-xl flex items-center justify-center text-xs text-gray-400">
+            Students / teachers table placeholder
+          </div>
+        </section>
+
+        <!-- settings section -->
+        <section id="settings" class="bg-white rounded-2xl border  border-gray-200 p-6 mb-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">School Settings</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Configure terms, class schedules, grading scales, and communication preferences for your English programs.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gray-50 rounded-xl p-4">
+              <h4 class="text-sm font-semibold text-gray-800 mb-1">Academic Structure</h4>
+              <p class="text-xs text-gray-500">
+                Define levels, course durations, and exam periods (IELTS, TOEFL, internal exams).
+              </p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4">
+              <h4 class="text-sm font-semibold text-gray-800 mb-1">Attendance & Policies</h4>
+              <p class="text-xs text-gray-500">
+                Set attendance rules, lateness thresholds, and automated absence notifications to parents.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- analytics section -->
+        <section id="analytics" class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Academic Analytics</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Track attendance rates, class fill rates, and exam performance across all English courses and age groups.
+          </p>
+          <div class="h-40 border-2 border-dashed border-gray-200 rounded-xl flex items-center justify-center text-xs text-gray-400">
+            Attendance / performance charts placeholder
+          </div>
+        </section>
+
+        <!-- logs section -->
+        <section id="logs" class="bg-white rounded-2xl border border-gray-200 p-6 mb-10">
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Activity Logs</h3>
+          <p class="text-sm text-gray-600 mb-4">
+            Review recent changes such as new enrolments, class reallocations, attendance edits, and fee updates.
+          </p>
+          <div class="h-32 border-2 border-dashed border-gray-200 rounded-xl flex items-center justify-center text-xs text-gray-400">
+            Admin activity / audit log placeholder
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</div>
+
+
+
+====================================================================================================
+FILE: app\pages\backoffice\backoffice.spec.ts
+====================================================================================================
+// src/app/pages/backoffice/backoffice.spec.ts
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Backoffice } from './backoffice';
+
+describe('Backoffice', () => {
+  let component: Backoffice;
+  let fixture: ComponentFixture<Backoffice>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Backoffice]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Backoffice);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+
+
+====================================================================================================
+FILE: app\pages\backoffice\backoffice.ts
+====================================================================================================
+// src/app/pages/backoffice/backoffice.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+
+@Component({
+  selector: 'app-backoffice',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './backoffice.html',
+  styleUrl: './backoffice.css'
+})
+export class Backoffice {
+  sidebarOpen = true; // toggle sidebar
+
+  toggleSidebar() {
+    this.sidebarOpen = !this.sidebarOpen;
+  }
+}
+
+
+
+====================================================================================================
+FILE: app\pages\parent\parent.html
+====================================================================================================
+
+
+
+====================================================================================================
+FILE: app\pages\parent\parent.ts
+====================================================================================================
+// src/app/pages/parent/parent.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+
+@Component({
+  selector: 'app-parent',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  template: `
+    <div class="min-h-screen bg-gradient-to-br from-pink-50 to-orange-50 p-8">
+      <div class="max-w-2xl mx-auto bg-white shadow-xl rounded-2xl p-8">
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-pink-600 to-orange-600 bg-clip-text text-transparent mb-6">
+          Parent Portal
+        </h1>
+        <p class="text-lg text-gray-700 mb-8">Monitor your child's progress and performance.</p>
+        <div class="space-y-4">
+          <div class="bg-pink-50 p-6 rounded-xl border-l-4 border-pink-500">
+            <h3 class="text-xl font-semibold text-pink-900 mb-2">Child Progress</h3>
+            <p>View grades and attendance</p>
+          </div>
+          <div class="bg-blue-50 p-6 rounded-xl border-l-4 border-blue-500">
+            <h3 class="text-xl font-semibold text-blue-900 mb-2">Reports</h3>
+            <p>Download performance reports</p>
+          </div>
+          <div class="bg-purple-50 p-6 rounded-xl border-l-4 border-purple-500">
+            <h3 class="text-xl font-semibold text-purple-900 mb-2">Communication</h3>
+            <p>Message teachers</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `
+})
+export class Parent {}
+
+
+
+====================================================================================================
+FILE: app\pages\signin\signin.html
+====================================================================================================
+<div class="min-h-screen">
+
+  <div class="min-h-80 mb-12 flex items-center justify-center bg-violet-50 font-bold text-gray-800 relative">
+    <h1 class="text-4xl">Sign In</h1>
+    <img src="assets/images/herobanner__1.png" alt="" class="absolute -bottom-10 left-10 animate-bounce">
+    <img src="assets/images/herobanner__2.png" alt="" class="absolute -bottom-10 right-50 scale-50 lg:scale-150">
+    <img src="assets/images/herobanner__3.png" alt="" class="absolute top-5 left-50">
+  </div>
+
+  <div class="w-full max-w-xl mx-auto p-12 bg-white flex flex-col items-center rounded shadow-sm">
+    <h2 class="text-2xl font-bold mb-6 text-center">Sign In</h2>
+
+    @if (errorMessage) {
+      <div class="w-full mb-4 px-4 py-3 rounded bg-red-50 border border-red-200 text-red-700 text-sm">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <form class="space-y-6 container w-full" (ngSubmit)="onSubmit()">
+
+      <div class="flex flex-col">
+        <label for="email" class="mb-2 text-sm font-medium text-gray-700">Email Address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <div class="flex flex-col">
+        <label for="password" class="mb-2 text-sm font-medium text-gray-700">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="w-full bg-primary text-white py-4 rounded hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {{ isLoading ? 'Signing in...' : 'Sign In' }}
+      </button>
+
+      <div class="flex flex-col items-center gap-3 pt-4 text-sm text-gray-600">
+        <div>
+          Don't have an account?
+          <a routerLink="/signup" class="text-primary font-medium hover:underline">Sign up</a>
+        </div>
+        <div class="flex gap-4">
+          <a routerLink="/forgot-password" class="hover:underline">Forgot password?</a>
+          <a routerLink="/support" class="hover:underline">Need help?</a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+
+====================================================================================================
+FILE: app\pages\signin\signin.spec.ts
+====================================================================================================
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Signin } from './signin';
+
+describe('Signin', () => {
+  let component: Signin;
+  let fixture: ComponentFixture<Signin>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Signin]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Signin);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+
+
+====================================================================================================
+FILE: app\pages\signin\signin.ts
+====================================================================================================
+// src/app/pages/signin/signin.ts - UPDATED (role-based redirect on login)
+import { Component, OnInit, inject } from '@angular/core';
+import { AuthService } from '../../core/services/auth.service';
+import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+
+@Component({
+  standalone: true,
+  selector: 'app-signin',
+  imports: [RouterModule, FormsModule],
+  templateUrl: './signin.html',
+  styleUrl: './signin.css'
+})
+export class Signin implements OnInit {
+  email = '';
+  password = '';
+  errorMessage = '';
+  isLoading = false;
+
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  ngOnInit(): void {
+    if (this.auth.isLoggedIn()) {
+      this.redirectByRole();
+    }
+  }
+
+  onSubmit(): void {
+    if (!this.email || !this.password) return;
+
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.auth.login(this.email, this.password).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.redirectByRole();
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Invalid email or password.';
+        localStorage.removeItem('access_token');
+      }
+    });
+  }
+
+  private redirectByRole(): void {
+    const role = this.auth.getRole();
+    const roleRoutes: Record<string, string> = {
+      'ADMIN': '/admin',
+      'TUTOR': '/backoffice',
+      'STUDENT': '/student',
+      'PARENT': '/parent'
+    };
+    this.router.navigate([roleRoutes[role || ''] || '/']);
+  }
+}
+
+
+
+====================================================================================================
+FILE: app\pages\signup\signup.html
+====================================================================================================
+<div class="min-h-screen">
+
+  <div class="min-h-80 mb-12 flex items-center justify-center bg-violet-50 font-bold text-gray-800 relative">
+    <h1 class="text-4xl">Sign Up</h1>
+    <img src="assets/images/herobanner__1.png" alt="" class="absolute -bottom-10 left-10 animate-bounce">
+    <img src="assets/images/herobanner__2.png" alt="" class="absolute -bottom-10 right-50 scale-50 lg:scale-150">
+    <img src="assets/images/herobanner__3.png" alt="" class="absolute top-5 left-50">
+  </div>
+
+  <div class="w-full max-w-xl mx-auto p-12 bg-white flex flex-col items-center rounded shadow-sm">
+    <h2 class="text-2xl font-bold mb-6 text-center">Sign Up</h2>
+
+    @if (errorMessage) {
+      <div class="w-full mb-4 px-4 py-3 rounded bg-red-50 border border-red-200 text-red-700 text-sm">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <form class="space-y-6 container w-full" (ngSubmit)="onSubmit()">
+
+      <div class="flex flex-col">
+        <label for="fullName" class="mb-2 text-sm font-medium text-gray-700">Full Name</label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          [(ngModel)]="fullName"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <div class="flex flex-col">
+        <label for="email" class="mb-2 text-sm font-medium text-gray-700">Email Address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <div class="flex flex-col">
+        <label for="password" class="mb-2 text-sm font-medium text-gray-700">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <div class="flex flex-col">
+        <label for="repeatPassword" class="mb-2 text-sm font-medium text-gray-700">Repeat Password</label>
+        <input
+          id="repeatPassword"
+          name="repeatPassword"
+          type="password"
+          [(ngModel)]="repeatPassword"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="w-full bg-primary text-white py-4 rounded hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+
+      <div class="flex flex-col items-center gap-3 pt-4 text-sm text-gray-600">
+        <div>
+          Already have an account?
+          <a routerLink="/signin" class="text-primary font-medium hover:underline">Sign in</a>
+        </div>
+        <div class="flex gap-4">
+          <a routerLink="/forgot-password" class="hover:underline">Forgot password?</a>
+          <a routerLink="/support" class="hover:underline">Need help?</a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+
+====================================================================================================
+FILE: app\pages\signup\signup.spec.ts
+====================================================================================================
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { Signup } from './signup';
+
+describe('Signup', () => {
+  let component: Signup;
+  let fixture: ComponentFixture<Signup>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Signup]
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(Signup);
+    component = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+
+
+
+====================================================================================================
+FILE: app\pages\signup\signup.ts
+====================================================================================================
+// src/app/pages/signup/signup.ts
+import { Component, OnInit, inject } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
+
+@Component({
+  selector: 'app-signup',
+  standalone: true,
+  imports: [RouterModule, FormsModule],
+  templateUrl: './signup.html',
+  styleUrl: './signup.css',
+})
+export class Signup implements OnInit {
+  fullName = '';
+  email = '';
+  password = '';
+  repeatPassword = '';
+  errorMessage = '';
+  isLoading = false;
+
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  ngOnInit(): void {
+    if (this.auth.isLoggedIn()) {
+      this.router.navigate(['/']);
+    }
+  }
+
+  onSubmit(): void {
+    this.errorMessage = '';
+
+    if (!this.fullName || !this.email || !this.password || !this.repeatPassword) {
+      this.errorMessage = 'Please fill in all fields.';
+      return;
+    }
+
+    if (this.password !== this.repeatPassword) {
+      this.errorMessage = 'Passwords do not match.';
+      return;
+    }
+
+    this.isLoading = true;
+
+    this.auth.register(this.fullName, this.email, this.password).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.router.navigate(['/signin']);
+      },
+      error: () => {
+        this.isLoading = false;
+        this.errorMessage = 'Registration failed. This email may already be in use.';
+      }
+    });
+  }
+}
+
+
+====================================================================================================
+FILE: app\pages\student\student.html
+====================================================================================================
+
+
+
+====================================================================================================
+FILE: app\pages\student\student.ts
+====================================================================================================
+// src/app/pages/student/student.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+
+@Component({
+  selector: 'app-student',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  template: `
+    <div class="min-h-screen bg-gradient-to-br from-indigo-50 to-blue-50 p-8">
+      <div class="max-w-2xl mx-auto bg-white shadow-xl rounded-2xl p-8">
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent mb-6">
+          Student Dashboard
+        </h1>
+        <p class="text-lg text-gray-700 mb-8">Welcome Student! Access your courses and progress.</p>
+        <div class="space-y-4">
+          <div class="bg-indigo-50 p-6 rounded-xl border-l-4 border-indigo-500">
+            <h3 class="text-xl font-semibold text-indigo-900 mb-2">My Courses</h3>
+            <p>View enrolled courses and materials</p>
+          </div>
+          <div class="bg-green-50 p-6 rounded-xl border-l-4 border-green-500">
+            <h3 class="text-xl font-semibold text-green-900 mb-2">Progress</h3>
+            <p>Track your learning progress</p>
+          </div>
+          <div class="bg-yellow-50 p-6 rounded-xl border-l-4 border-yellow-500">
+            <h3 class="text-xl font-semibold text-yellow-900 mb-2">Assignments</h3>
+            <p>Submit homework and quizzes</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `
+})
+export class Student {}
+
+
+
+====================================================================================================
+FILE: index.html
+====================================================================================================
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Edutest</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>
+
+
+
+====================================================================================================
+FILE: main.ts
+====================================================================================================
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideBrowserGlobalErrorListeners } from '@angular/core';
+import { App } from './app/app';
+import { appConfig } from './app/app.config';
+
+bootstrapApplication(App, {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    ...appConfig.providers
+  ]
+}).catch((err) => console.error(err));
+

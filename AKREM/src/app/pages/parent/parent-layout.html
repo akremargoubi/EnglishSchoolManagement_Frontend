@@ -1,0 +1,58 @@
+<div class="min-h-screen bg-gray-50">
+  <div class="bg-white h-30 p-10 shadow-xs text-gray-700">
+    <div class="container mx-auto px-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-gray-600">Parent Portal</h1>
+        <p class="text-sm text-gray-500 mt-1">
+          Follow your children’s attendance, progress, and school communications.
+        </p>
+      </div>
+      <div class="text-right flex items-center gap-4">
+        <div>
+          <p class="text-sm font-medium text-gray-700">Welcome, Parent</p>
+          <p class="text-xs text-gray-500">Academic Year 2025 / 2026</p>
+        </div>
+        <div class="size-12 bg-gray-200 rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4">
+    <div class="bg-primary h-50 p-10 rounded-2xl mt-10 text-white">
+      <h1 class="text-4xl font-bold mb-4">Your Children’s English Journey</h1>
+      <p class="text-lg">
+        Check attendance, track progress, and stay informed about important events
+        and messages from the school.
+      </p>
+    </div>
+
+    <div class="mt-10 flex gap-8">
+      <aside class="w-80 bg-white rounded-md shadow-sm p-4">
+        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+          Navigation
+        </h2>
+        <nav class="space-y-4 text-md">
+          <a
+            routerLink="dashboard"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            Children Overview
+          </a>
+
+          <a
+            routerLink="/settings"
+            routerLinkActive="bg-gray-100 text-violet-700"
+            class="block px-3 py-2 rounded-lg text-gray-700 hover:bg-gray-100 bg-gray-50 font-medium"
+          >
+            My Settings
+          </a>
+        </nav>
+      </aside>
+
+      <main class="flex-1">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</div>

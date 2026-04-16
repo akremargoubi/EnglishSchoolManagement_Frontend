@@ -1,0 +1,171 @@
+<!-- src/app/pages/signin/signin.html -->
+<div class="min-h-screen">
+  <div
+    class="min-h-80 mb-12 flex items-center justify-center bg-violet-50 font-bold text-gray-800 relative"
+  >
+    <h1 class="text-4xl">Sign In</h1>
+    <img
+      src="assets/images/herobanner__1.png"
+      alt=""
+      class="absolute -bottom-10 left-10 animate-bounce"
+    />
+    <img
+      src="assets/images/herobanner__2.png"
+      alt=""
+      class="absolute -bottom-10 right-50 scale-50 lg:scale-150"
+    />
+    <img
+      src="assets/images/herobanner__3.png"
+      alt=""
+      class="absolute top-5 left-50"
+    />
+  </div>
+
+  <div
+    class="w-full max-w-xl mx-auto p-12 bg-white flex flex-col items-center rounded shadow-sm"
+  >
+    <h2 class="text-2xl font-bold mb-6 text-center">Sign In</h2>
+
+    @if (errorMessage) {
+    <div
+      class="w-full mb-4 px-4 py-3 rounded bg-red-50 border border-red-200 text-red-700 text-sm"
+    >
+      {{ errorMessage }}
+    </div>
+    }
+
+    <!-- MAIN LOGIN FORM ALWAYS VISIBLE -->
+    <form class="space-y-6 container w-full" (ngSubmit)="onSubmit()">
+      <div class="flex flex-col">
+        <label
+          for="email"
+          class="mb-2 text-sm font-medium text-gray-700"
+          >Email Address</label
+        >
+        <input
+          id="email"
+          name="email"
+          type="email"
+          [(ngModel)]="email"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <div class="flex flex-col">
+        <label
+          for="password"
+          class="mb-2 text-sm font-medium text-gray-700"
+          >Password</label
+        >
+        <input
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          required
+          class="w-full border py-4 px-3 rounded border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="w-full bg-primary text-white py-4 rounded hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {{ isLoading ? 'Signing in...' : 'Sign In' }}
+      </button>
+
+      <div
+        class="flex flex-col items-center gap-3 pt-4 text-sm text-gray-600"
+      >
+        <div>
+          Don't have an account?
+          <a
+            routerLink="/signup"
+            class="text-primary font-medium hover:underline"
+            >Sign up</a
+          >
+        </div>
+        <div class="flex gap-4">
+          <a routerLink="/forgot-password" class="hover:underline"
+            >Forgot password?</a
+          >
+          <a routerLink="/support" class="hover:underline">Need help?</a>
+        </div>
+      </div>
+    </form>
+
+    <!-- EMAIL VERIFICATION HINT -->
+    <div
+      *ngIf="showEmailVerificationHint"
+      class="space-y-4 container w-full text-center mt-8 border border-yellow-200 bg-yellow-50 px-4 py-4 rounded"
+    >
+      <h3 class="text-lg font-semibold text-gray-900">
+        Verify your email address
+      </h3>
+      <p class="text-sm text-gray-600">
+        We sent a verification email to
+        <span class="font-medium">{{ maskedEmail || email }}</span>. Please
+        check your inbox and verify your email before logging in.
+      </p>
+      <button
+        type="button"
+        (click)="resendVerification()"
+        class="w-full bg-primary text-white py-3 rounded hover:opacity-90 transition"
+      >
+        Resend verification email
+      </button>
+    </div>
+
+    <!-- ACCOUNT STATUS HINT -->
+    <div
+      *ngIf="showAccountStatusHint"
+      class="space-y-4 container w-full text-center mt-8 border border-red-200 bg-red-50 px-4 py-4 rounded"
+    >
+      <h3 class="text-lg font-semibold text-gray-900">
+        Account not active
+      </h3>
+      <p class="text-sm text-gray-600">
+        Your account status is
+        <span class="font-semibold">{{ accountStatus }}</span>. You cannot
+        access the platform at the moment.
+      </p>
+      <p class="text-xs text-gray-500">
+        If you think this is a mistake, please contact the school administration
+        or support team.
+      </p>
+    </div>
+
+    <!-- 2FA PANEL -->
+    <form
+      *ngIf="showTwoFactorPanel"
+      (ngSubmit)="submitTwoFactor()"
+      class="space-y-4 container w-full text-center mt-8 border border-indigo-200 bg-indigo-50 px-4 py-4 rounded"
+    >
+      <h3 class="text-lg font-semibold text-gray-900">
+        Two-Factor Authentication
+      </h3>
+      <p class="text-sm text-gray-600">
+        Enter the 6-digit code sent to
+        <span class="font-medium">{{ maskedEmail || email }}</span>.
+      </p>
+      <div class="flex flex-col items-center">
+        <input
+          type="text"
+          maxlength="6"
+          [(ngModel)]="twoFactorCode"
+          name="twoFactorCode"
+          class="w-full border py-3 px-3 rounded text-center text-lg tracking-[0.5em] border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary"
+        />
+      </div>
+      <button
+        type="submit"
+        [disabled]="isLoading"
+        class="w-full bg-primary text-white py-3 rounded hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        {{ isLoading ? 'Verifying...' : 'Verify Code' }}
+      </button>
+    </form>
+  </div>
+</div>

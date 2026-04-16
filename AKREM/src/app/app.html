@@ -1,0 +1,8 @@
+<!-- Header shown on all pages except backoffice -->
+<app-header *ngIf="!isBackoffice"></app-header>
+
+<!-- Main content -->
+<router-outlet></router-outlet>
+
+<!-- Footer shown on all pages except backoffice -->
+<app-footer *ngIf="!isBackoffice"></app-footer>

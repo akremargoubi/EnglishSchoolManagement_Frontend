@@ -1,0 +1,104 @@
+<header class="bg-white border-b border-border sticky top-0 z-50">
+  <nav class="mx-0 lg:mx-12 px-4 sm:px-6 lg:px-8">
+    <div class="flex h-28 items-center justify-between">
+
+      <!-- Logo -->
+      <div class="shrink-0">
+        <a routerLink="/">
+          <img src="assets/images/logo.png" alt="App Logo" class="h-12 w-auto" />
+        </a>
+      </div>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex md:items-center md:gap-12 text-lg">
+        <a routerLink="/" routerLinkActive="text-primary" [routerLinkActiveOptions]="{exact:true}"
+           class="text-content hover:text-primary transition-colors duration-200">Home</a>
+
+        @if (auth.isLoggedIn()) {
+          <!-- Items visible to all authenticated users -->
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Courses</a>
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Events</a>
+
+          @if (auth.hasRole('ADMIN')) {
+            <a routerLink="/backoffice" routerLinkActive="text-primary"
+               class="text-content hover:text-primary transition-colors duration-200">Admin Panel</a>
+          }
+
+          @if (auth.hasRole('TUTOR')) {
+            <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">My Classes</a>
+          }
+
+          @if (auth.hasRole('PARENT')) {
+            <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">My Children</a>
+          }
+
+          @if (auth.hasRole('USER')) {
+            <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">My Progress</a>
+          }
+        } @else {
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Courses</a>
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">Events</a>
+          <a routerLink="/" class="text-content hover:text-primary transition-colors duration-200">About</a>
+        }
+      </div>
+
+      <!-- Auth Button (desktop) -->
+      <div class="hidden md:flex items-center gap-3">
+        @if (auth.isLoggedIn()) {
+          <span class="text-sm text-content font-medium px-2">{{ auth.getRole() }}</span>
+          <button
+            (click)="logout()"
+            class="bg-white text-primary border border-primary px-8 text-lg py-4 cursor-pointer rounded-sm hover:bg-primary hover:text-white transition-colors duration-200"
+          >
+            Log Out
+          </button>
+        } @else {
+          <button
+            routerLink="/signin"
+            class="bg-primary text-white px-8 text-lg py-4 cursor-pointer rounded-sm hover:bg-white hover:text-primary hover:border-primary border transition-colors duration-200"
+          >
+            Log In
+          </button>
+        }
+      </div>
+
+      <!-- Mobile menu button -->
+      <div class="md:hidden">
+        <button
+          type="button"
+          class="text-content hover:text-primary"
+          id="mobile-menu-button"
+          aria-expanded="false"
+          aria-controls="mobile-menu">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div class="hidden md:hidden" id="mobile-menu">
+      <div class="space-y-1 px-2 pb-3 pt-2">
+        <a routerLink="/" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Home</a>
+        <a routerLink="/" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Courses</a>
+        <a routerLink="/" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Events</a>
+
+        @if (auth.hasRole('ADMIN')) {
+          <a routerLink="/backoffice" class="block px-3 py-2 text-content hover:text-primary hover:bg-body-bg-1 rounded-md">Admin Panel</a>
+        }
+
+        @if (auth.isLoggedIn()) {
+          <button (click)="logout()" class="w-full mt-4 bg-white border border-primary text-primary px-6 py-2 rounded-md hover:bg-primary hover:text-white transition-colors duration-200">
+            Log Out
+          </button>
+        } @else {
+          <button routerLink="/signin" class="w-full mt-4 bg-primary text-white px-6 py-2 rounded-md hover:bg-secondary transition-colors duration-200">
+            Log In
+          </button>
+        }
+      </div>
+    </div>
+
+  </nav>
+</header>
